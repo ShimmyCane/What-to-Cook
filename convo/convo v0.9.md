@@ -95,7 +95,7 @@ Added to `recipes_explore.json` (and later `wtc_recipes`): `prep_min`, `wait_min
 
 - A separate file, `substitutions.json`, researched once: grouped by role (protein swaps, dairy, sauces and condiments, fats, acids, baking). Baking needs its own ratios and is the hardest group; treat it last.
 - In recipes: green check = have it, yellow check = a substitute is in the pantry (shown with the swap). Not built until the file exists.
-- the owner's note: staples cover most baking, proteins swap freely, so this should be straightforward.
+- The owner's note: staples cover most baking, proteins swap freely, so this should be straightforward.
 
 ## Ideas for the week (new front-page section)
 
