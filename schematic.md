@@ -68,4 +68,4 @@ Screens talk through events (`pantry` when stock changes, `tab:<name>` when a ta
 
 The device copy is written first, so everything works offline and signed out. When signed in, unsent rows go up and the rest comes down at start. Unsent rows always win over pulled ones. Every row carries its own id, so sending one twice never makes a second. A refused row is reported and skipped; without a connection, everything waits.
 
-Row-level security: signed-in family only, `anon` has no access. The other `wtc_*` tables (plan, trials, votes, food log, journal, photos) exist but no screen uses them yet.
+Row-level security: only logins in `family_user_roles` (`supabase/lock_to_family.sql`); `anon` has no access. Family names are read from `family_members`. The other `wtc_*` tables (plan, trials, votes, food log, journal, photos) exist but no screen uses them yet.

@@ -4,7 +4,7 @@
 -- set up a new project: paste it whole into the SQL editor and press Run. Re-runnable,
 -- but "create table if not exists" does not change a table that is already there: a
 -- later change needs its own "alter table", and the same change made here.
--- family_members and app_table_registry belong to other apps; they must exist first.
+-- family_members, family_role() and app_table_registry belong to other apps; they must exist first.
 -- ============================================================================
 
 -- Food list: each food and its place, with how long it keeps in the fridge.
@@ -236,7 +236,8 @@ create table if not exists public.wtc_journal_ratings (
 );
 alter table public.wtc_journal_ratings enable row level security;
 
--- Family-only access, as the other family apps use: signed-in users, anon revoked.
+-- Family only: the login must be listed in family_user_roles. Being signed in is not enough, because
+-- anyone may be able to create an account. anon has no access at all.
 do $$
 declare
     t text;
@@ -248,8 +249,9 @@ begin
     loop
         execute format('revoke all on public.%I from anon', t);
         execute format('drop policy if exists %I on public.%I', 'Authenticated can manage ' || t, t);
-        execute format('create policy %I on public.%I for all to authenticated using (true) with check (true)',
-                       'Authenticated can manage ' || t, t);
+        execute format('drop policy if exists %I on public.%I', 'Family can manage ' || t, t);
+        execute format('create policy %I on public.%I for all to authenticated using (public.family_role() is not null) with check (public.family_role() is not null)',
+                       'Family can manage ' || t, t);
     end loop;
 end $$;
 

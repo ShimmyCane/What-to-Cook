@@ -23,7 +23,7 @@ Turns a shopping trip (typed list, Apple Voice Memo transcript, or photo of a re
    - `status = 'in_stock'`, `source = 'manual'`, `quality = 'new'`
    - `purchased_on` = the purchase date
    - `counted_on` = today
-   - `notes` = where it came from (e.g. "Costco, 2026-11-21") plus anything unknown
+   - `notes` = where it came from (e.g. "<store>, <date>") plus anything unknown
    - `raw_text` = the line as the user wrote it
    Leave `id`, `created_at` and `updated_at` to the database defaults, and set `updated_at = now()` on every update.
 6. **Counts and use.** When the user gives a current count for something in stock, update `quantity`, `unit` and `counted_on = today`. Do not change `purchased_on`. If the count is lower in the same unit, or the user says something was used, finished or tossed, also insert a ledger row in the same transaction, or the app will not learn from it: `wtc_checkins (item_id, action, quantity_used, note)` with `action` = `ate` or `tossed`, `quantity_used` = the amount that went (old minus new), `note` = `by <who> (recount)`. A fix to a wrong count gets no ledger row.
@@ -33,7 +33,7 @@ Turns a shopping trip (typed list, Apple Voice Memo transcript, or photo of a re
 
 ## Rules
 
-- Calories and health items are data too (e.g. laxatives, medicine): record the product and quantity only, with no advice.
+- Calories and health items are data too: record the product and quantity only, with no advice.
 - Never delete stock or ledger rows. To use something up, set `status` to `eaten` or `tossed` only when the user says so, with its ledger row.
 - Schema changes (`apply_migration`) are not part of this skill. Ask first.
 - Do not run `supabase` CLI commands or write files into this repo for pantry data. The scratchpad is fine for drafts.

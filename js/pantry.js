@@ -33,6 +33,8 @@
     if (f) bits.push('uses about ' + (f.perDay >= 1 ? S.round1(f.perDay) + ' a day' : S.round1(f.perDay * 7) + ' a week') + ', lasts ' + f.lasts + (f.lasts === 1 ? ' day' : ' days'));
     if (d != null) bits.push(d < 0 ? 'past its date' : d === 0 ? 'use today' : 'use by ' + it.expires_on);
     if (f && f.spare > 0) bits.push('about ' + f.spare + ' may be left over by then');
+    var counted = S.parseDay(it.counted_on), age = counted ? S.daysBetween(counted, S.today()) : 0;
+    if (age >= 7) bits.push('last checked ' + age + ' days ago');
     return bits.join(' · ');
   }
 
@@ -53,7 +55,9 @@
   }
   function renderGroups() {
     var box = $('groups'), q = $('kitchenSearch').value.trim().toLowerCase();
-    var pool = items.filter(function (it) { return it.status === 'in_stock' && !inCleanup(it) && matches(it, q); });
+    // A search is "do we have it?": every line in stock counts, use-soon ones too.
+    var pool = items.filter(function (it) { return it.status === 'in_stock' && (q || !inCleanup(it)) && matches(it, q); });
+    $('cleanupPanel').hidden = !!q;
     box.textContent = '';
     S.PLACES.forEach(function (p) {
       var list = pool.filter(function (it) { return S.placeOf(it) === p.id; }).sort(byShelf);
@@ -72,7 +76,29 @@
     });
     $('kitchenTotal').textContent = S.inStock(items).length + ' in stock' + (q ? ' · ' + pool.length + ' match' : '') + '. Tap a place to open it.';
     $('groupsEmpty').hidden = pool.length > 0;
-    $('groupsEmpty').textContent = q ? 'Nothing matches that search.' : 'Nothing in stock here. Use 🎙️ Add.';
+    $('groupsEmpty').textContent = q ? 'Not in stock.' : 'Nothing in stock here. Use 🎙️ Add.';
+    renderGone(q);
+  }
+  // Food that matches the search and has no line in stock: what happened to it, and when.
+  function renderGone(q) {
+    var box = $('gone');
+    box.textContent = '';
+    if (!q) return;
+    var here = {}, last = {};
+    S.inStock(items).forEach(function (it) { here[S.norm(it.name)] = true; });
+    items.filter(function (it) { return it.status !== 'in_stock' && S.isFood(it) && !here[S.norm(it.name)] && matches(it, q); })
+      .forEach(function (it) {
+        var k = S.norm(it.name);
+        if (!last[k] || String(it.updated_at || '') > String(last[k].updated_at || '')) last[k] = it;
+      });
+    Object.keys(last).sort().forEach(function (k) {
+      var it = last[k], li = el('li', 'slot'), txt = el('div', 'grow'), day = S.parseDay(it.updated_at);
+      txt.appendChild(el('div', 'sname', it.name));
+      txt.appendChild(el('div', 'meta', (it.status === 'tossed' ? 'tossed' : 'finished') + (day ? ' on ' + S.isoDay(day) : '')));
+      var add = button('tiny', '🛒', function () { WTC.addToShopping([{ name: it.name, unit: it.unit }]); add.textContent = '🛒 On the list'; });
+      add.setAttribute('aria-label', 'Add ' + it.name + ' to the shopping list');
+      li.appendChild(txt); li.appendChild(add); box.appendChild(li);
+    });
   }
 
   var PLACE_OPTIONS = S.PLACES.map(function (p) { return '<option value="' + p.id + '">' + p.label + '</option>'; }).join('');

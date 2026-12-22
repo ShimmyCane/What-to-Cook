@@ -118,11 +118,18 @@
     });
   }
   // ---- versions: a tweak by one person, shown with their letter on the card's corner ----
-  var PEOPLE = [{ name: 'Jimmy', color: '#ffd166' }, { name: 'Ying', color: '#bfeee0' },
-                { name: 'Athena', color: '#ffc9a8' }, { name: 'Felix', color: '#cfe8c9' }];
+  // Names and colours come from family_members (owned by the habits app), never from this repo.
+  var KEY_PEOPLE = 'wtc.people', PEOPLE = Store.readList(KEY_PEOPLE);
+  function loadPeople() {
+    return DB.select('family_members', 'select=name,color&order=display_order.asc').then(function (res) {
+      PEOPLE = res.data || [];
+      WTC.write(KEY_PEOPLE, PEOPLE);
+    }, function (e) { WTC.reportError('Family names: ' + DB.explain(e)); });
+  }
   var versions = {};   // explore id -> wtc_recipes rows that are not the family version
   function logo(who) {
     var p = PEOPLE.filter(function (x) { return x.name === who; })[0] || { name: who || '?', color: '#e3d9ff' };
+    p = { name: p.name, color: p.color || '#e3d9ff' };
     var dot = el('span', 'logo', String(p.name).charAt(0).toUpperCase());
     dot.style.background = p.color; dot.title = p.name + "'s version";
     return dot;
@@ -197,7 +204,9 @@
   }
   function loadRemote() {
     if (!DB.session()) { setSave('Favourites and starts are kept on this device. Sign in from ⚙️ Settings to share them.'); return; }
-    DB.select('wtc_recipes', 'select=id,name,favourite,wish,notes,dish,version_by&notes=like.' + encodeURIComponent('explore:') + '*').then(function (res) {
+    loadPeople().then(function () {
+      return DB.select('wtc_recipes', 'select=id,name,favourite,wish,notes,dish,version_by&notes=like.' + encodeURIComponent('explore:') + '*');
+    }).then(function (res) {
       (res.data || []).forEach(function (row) {
         var key = String(row.notes || '').split(' ')[0];
         if (key.indexOf('explore:') !== 0) return;

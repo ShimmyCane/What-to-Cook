@@ -105,7 +105,7 @@
     var m = String((e && e.message) || e || '');
     if (/secret API key in browser/i.test(m)) return 'The family database is refusing this page right now (its key setting). This device keeps its copy.';
     if (/invalid login credentials/i.test(m)) return 'The email or password is not right.';
-    if (/email not confirmed/i.test(m)) return 'This login has not been confirmed yet. Ask Jimmy.';
+    if (/email not confirmed/i.test(m)) return 'This login has not been confirmed yet. Ask whoever set up the family login.';
     if (/jwt expired|invalid jwt|token is expired/i.test(m) || (e && e.status === 401 && session())) return 'Your sign-in has expired. Sign in again.';
     if (/duplicate key|23505/i.test(m)) return 'There is already a line with this name in that place. Change the name, the place or the date.';
     if (/row-level security|permission denied|42501/i.test(m)) return 'Not allowed. Sign in with the family login.';
