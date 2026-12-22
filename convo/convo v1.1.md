@@ -12,5 +12,5 @@
 ## Open
 
 1. New sign-ups are on in the Supabase project. Turn them off.
-2. Older convo files and git history still hold names and household notes. Make the repo private?
+2. The repo stays public. Names and household notes are removed from current files; git history still holds them. Rewrite history?
 3. No new private-information table was needed: `family_members` and `wtc_notes` hold it.

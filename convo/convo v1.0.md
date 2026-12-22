@@ -1,7 +1,7 @@
 # What to Cook — Convo v1.0
 
 **Project:** What to Cook
-**Round:** 10. Jimmy, 2026-12-22: review the repo; it is turning into a record, inventory and tracking framework; then track usage, decay and reordering; streamline the repo and clean up the code.
+**Round:** 10. The owner, 2026-12-22: review the repo; it is turning into a record, inventory and tracking framework; then track usage, decay and reordering; streamline the repo and clean up the code.
 
 ## What the review found
 
@@ -22,7 +22,7 @@
 - **Put away goes through the Add check**, so nothing enters stock without its tick.
 - **Removed:** `foods_summary.html`, `review.html`, `supabase/archive/`, `test_001_what_to_cook.sql` (it tested a copy of the rules, not the tables). The five SQL files are now `supabase/schema.sql`. All are in git history.
 
-## Questions for Jimmy
+## Questions for the owner
 
 1. Do 7 days' warning and 14 days' supply fit how you shop?
 2. Should *Cooked it today* on a recipe log its ingredients as used? It would need amounts per recipe.

@@ -9,7 +9,7 @@ Four open notes, all typed on the pantry screen in version 0.3.0. Test note asid
 
 Status now: saving to the database works for the pantry (the notes themselves reached the database today). Nothing in the code has changed for these notes yet.
 
-## Questions for Jimmy
+## Questions for the owner
 
 **Q1. Fridge life stamp.** When an item goes in the pantry, the app stamps today's date and estimates how many days it will last in the fridge. Should the estimate:
 - (a) come from a master list by item name (for example, "milk: 7 days"), filled in once and reused? *Recommended.* Or

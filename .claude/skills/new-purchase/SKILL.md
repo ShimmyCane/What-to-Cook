@@ -13,9 +13,9 @@ Turns a shopping trip (typed list, Apple Voice Memo transcript, or photo of a re
 2. **Draft the rows.** For each item, work out:
    - `name`: short and specific, with brand or size where given (e.g. "Eggs", "Oat milk, 1 L"). If the food was in stock before, reuse that exact name: usage is learned per name and unit.
    - `quantity` and `unit`: a number and a plain unit (bottle, bag, box, gallon, lb). Use `null` when the count is not given, and say so in `notes`.
-   - `stored_location`: one of `fridge`, `freezer`, `pantry`, `kitchen`, or `other`. Anything the app has no place for (e.g. a medical cabinet) goes in as its own name, and tell the user it will show under Unsorted.
+   - `stored_location`: one of `fridge`, `freezer`, `pantry`, `kitchen`, or `other`. Anything the app has no place for (e.g. a hall cupboard) goes in as its own name, and tell the user it will show under Unsorted.
    - `kind`: `wet` for fridge and freezer items and liquids, `dry` for pantry items, `tool` or `space` for kitchen equipment.
-   - `category`: a short label such as dairy, meat, produce, bakery, frozen, medicine.
+   - `category`: a short label such as dairy, meat, produce, bakery, frozen.
    - `tracking`: `priority` (default) or `low` (lower-priority list).
 3. **Show the draft and wait for a yes.** List the rows and any open questions (place, fresh or frozen, unknown counts, names to confirm). Write nothing until the user confirms. This matches the app's rule that nothing is saved without a tick.
 4. **Check for duplicates.** The database enforces one in-stock row per (lower-cased name, expiry date, place). Query for existing rows with `status = 'in_stock'` and a similar name first. If one exists, do not insert a second row: a purchase **adds** to its quantity, a count **replaces** it. Set `counted_on` either way.
@@ -33,7 +33,7 @@ Turns a shopping trip (typed list, Apple Voice Memo transcript, or photo of a re
 
 ## Rules
 
-- Calories and health items are data too: record the product and quantity only, with no advice.
+- Calories and health-related items are private data: record the product and quantity only, with no advice.
 - Never delete stock or ledger rows. To use something up, set `status` to `eaten` or `tossed` only when the user says so, with its ledger row.
 - Schema changes (`apply_migration`) are not part of this skill. Ask first.
 - Do not run `supabase` CLI commands or write files into this repo for pantry data. The scratchpad is fine for drafts.

@@ -5,7 +5,7 @@ Open items only. What was built is in the version log (`js/content.js`); decisio
 ## Waiting on the owner: the app
 
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard, and paste `supabase/lock_to_family.sql`.
-- [ ] **Old names and lists** are still in `convo/` and in git history. Decide: make the repo private, or move `convo/` out.
+- [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
 - [ ] **Try the inventory loop on a phone** (0.10.0): Used, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.
 - [ ] **Clear the lines past their date** in Use soon. Finished or tossed, so the record is true again.
 - [ ] **Test the recipe book** on a phone or iPad (Settings → Pages → Recipe book): the flip, the filters, and whether the starter recipes fit the family.
