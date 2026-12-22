@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What to Cook — Food list</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0.10.0">
 <style>
   .tabs { flex-wrap: wrap; }
   .tab { flex: 1 1 auto; }
@@ -42,24 +42,17 @@
 
   <p class="hint"><a href="index.html">← Back to the pantry and settings</a></p>
 
-  <section class="panel" data-panel="errors" data-open="false">
-    <button class="panelHead" type="button" aria-expanded="false"><span>🛠️</span><span class="grow">Show errors</span><span class="mark">▸</span></button>
-    <div class="panelBody">
-      <label class="check"><input type="checkbox" id="showErrors"> Show errors on this page</label>
-      <ul id="errorList" class="plain"></ul>
-    </div>
-  </section>
+  <label class="check"><input type="checkbox" id="showErrors"> Show errors on this page</label>
+  <ul id="errorList" class="plain"></ul>
 </main>
 
-<script src="js/config.js"></script>
-<script src="js/store.js"></script>
-<script src="js/util.js"></script>
-<script src="js/errors.js"></script>
-<script src="js/db.js"></script>
+<script src="js/config.js?v=0.10.0"></script>
+<script src="js/util.js?v=0.10.0"></script>
+<script src="js/db.js?v=0.10.0"></script>
 <script>
 (function () {
   'use strict';
-  var DB = window.WTCDb;
+  var DB = window.WTCDb, el = WTCUtil.el;
   var KEY_ROWS = 'wtc.foods', KEY_ERRORS = 'wtc.showErrors';
   var PLACES = ['fridge', 'pantry', 'freezer', 'other'];
   var KINDS = ['', 'dry', 'wet', 'tool', 'space'];
@@ -68,7 +61,7 @@
   var place = '';         // '' = all places
 
   // ---- device copy (each read and write in try/catch) ----
-  function readLocal() { var v = WTCStore.read(KEY_ROWS, []); return Array.isArray(v) ? v : []; }
+  function readLocal() { return WTCStore.readList(KEY_ROWS, reportError); }
   function writeLocal() { WTCStore.write(KEY_ROWS, rows, reportError); }
 
   // ---- errors at the bottom, shown only when the box is ticked ----
@@ -100,12 +93,6 @@
   }
 
   // ---- draw the list for the chosen place ----
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
   function select(options, value, cls, label) {
     var s = el('select', cls);
     s.setAttribute('aria-label', label);
@@ -189,12 +176,6 @@
   });
 
   // ---- save to the database ----
-  function explainSave(e) {
-    var m = String((e && e.message) || e || '');
-    if (/duplicate key|23505|wtc_foods_name_location_key/i.test(m)) return 'This food is already in that place. Change the name or the place.';
-    return DB.explain(e);
-  }
-
   function saveOne(r) {
     var body = { name: r.name.trim(), location: r.location, kind: r.kind, category: r.category.trim(),
       fridge_days: r.fridge_days, notes: r.notes.trim(), updated_at: new Date().toISOString() };
@@ -220,7 +201,7 @@
     var chain = Promise.resolve(), failed = 0;
     pending.forEach(function (r) {
       chain = chain.then(function () {
-        return saveOne(r).catch(function (e) { failed++; reportError('Save “' + r.name + '”: ' + explainSave(e)); });
+        return saveOne(r).catch(function (e) { failed++; reportError('Save “' + r.name + '”: ' + DB.explain(e)); });
       });
     });
     chain.then(function () {

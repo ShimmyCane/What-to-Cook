@@ -2,8 +2,9 @@
  * Data only. Add a page or a to-do here, not in the code. */
 (function (root) {
   'use strict';
-  var VERSION = '0.9.4';
+  var VERSION = root.WTC_CONFIG.version;
   var VERSIONS = [
+    { v: '0.10.0', date: '2026-12-22', text: 'Inventory loop: record, use, decay, restock. Cards have a Used button (any amount), and a lower quantity in Details is logged as used, so the app learns how fast each food goes; "Eats per day" is now optional. A thin bar shows the shelf life left. New Restock tab: what is running out, a shared shopping list, Put away (bought things go through the Add check, then into stock), and what was used or tossed in 30 days. Check-ins are shared between devices. The use-soon rule is the same on every screen. Sync: one refused row no longer blocks the rest, and an edit made during a sync is no longer missed.' },
     { v: '0.9.4', date: '2026-11-12', text: 'Dark mode: the header title, the filter toggles (All, Favourites, Select all and so on) and plain links no longer show dark text on a dark background.' },
     { v: '0.9.3', date: '2026-11-12', text: 'Recipe book is now a tab right after Kitchen (recipes.html redirects here). Prep and Week have solid side panels; Week shows dinners and breakfasts side by side on a wide screen. Kitchen shows an in-stock count. Scripts carry a version so a stale copy in the browser cannot mix with the new page.' },
     { v: '0.9.2', date: '2026-11-12', text: 'Pantry is now Kitchen: everything shows, grouped as Fridge, Freezer, Pantry, Kitchen and Unsorted, each folded until opened, with lower-priority items inside their place and headings by category. Search field. Add: pick which place you are reviewing (or let it guess). Done notes show 🔒✅. A soft panel sits behind the content so the dotted background no longer cuts across text.' },
@@ -19,29 +20,24 @@
     { v: '0.1.0', date: '2026-11-06', text: 'Pantry with swipe check-ins, transcript capture with review, notes for improvement, opt-in errors.' }
   ];
   var TODO = [
-    { done: true, text: 'Pantry saves to the family database.' },
-    { done: true, text: 'Notes save to the family database; done notes show ✅ here.' },
-    { done: true, text: 'Food list page (Settings → Pages): each food with its place, kind, category, fridge days and notes. Master list of fridge life.' },
-    { done: true, text: 'Place tabs: Fridge, Freezer, Pantry, Other, with each food tagged by place.' },
-    { done: true, text: 'Family database updated with the food list, fridge days and the food journal tables.' },
-    { done: true, text: 'Fridge life on entry: stamped, with an expiry from the food list (95 foods from the inventory).' },
-    { done: true, text: 'Pantry ordered by favourites and how often a food is used; a Lower priority list for eggs, bread and wines.' },
-    { done: true, text: 'Recipe book: favourites and starts saved to the family database; steps on the back once started.' },
-    { done: true, text: 'Tracking column and recipe versions pasted; priority, versions and ingredient links built (0.8.0).' },
-    { done: false, text: 'Kitchen button (not added: places cover it for now).' },
-    { done: false, text: 'Food journal (convo v0.3): questions still open.' },
-    { done: false, text: 'Recipe book, week plan and shopping list (MVP-2 to MVP-5).' }
+    { done: true, text: 'Record: pantry, notes, food list and check-ins saved to the family database.' },
+    { done: true, text: 'Decay: fridge life on entry, use-soon cards, shelf-life bar.' },
+    { done: true, text: 'Usage: amounts logged; the rate is learned per food.' },
+    { done: true, text: 'Reorder: running-out list, shopping list, put away.' },
+    { done: true, text: 'Recipe book, Prep and Week read the same stock.' },
+    { done: false, text: 'Cooking a recipe logs its ingredients as used.' },
+    { done: false, text: 'Recipe trials to the family database.' },
+    { done: false, text: 'Week plan sends missing ingredients to the shopping list.' },
+    { done: false, text: 'Food journal (convo v0.3): questions still open.' }
   ];
   var PAGES = [
     { label: '🏠 Kitchen', tab: 'pantry' },
     { label: '🧾 Food list (fridge days and places)', href: 'foods.html' },
     { label: '📖 Recipe book', tab: 'recipes' },
     { label: '🎙️ Add from a memo or list', tab: 'capture' },
+    { label: '🛒 Restock and shopping list', tab: 'restock' },
     { label: '🍱 Meal prep', tab: 'prep' },
     { label: '💡 Ideas for the week', tab: 'week' },
-    { label: '🥘 Food Lab (cuisines; name to confirm)', planned: 'convo v0.3' },
-    { label: '📅 Week plan', planned: 'MVP-4' },
-    { label: '🛒 Shopping list', planned: 'MVP-5' },
     { label: '🍽️ Food journal', planned: 'convo v0.3' }
   ];
   root.WTC = root.WTC || {};

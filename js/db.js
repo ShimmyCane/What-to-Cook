@@ -25,24 +25,38 @@
     return err;
   }
 
-  // Refresh the access token when it is about to expire.
-  function ensureFresh() {
-    var s = session();
-    if (!s || !s.expires_at || s.expires_at - Date.now() > 60000) return Promise.resolve(s);
-    return fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', {
+  function sessionFrom(j, email) {
+    return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + j.expires_in * 1000,
+      email: (j.user && j.user.email) || email };
+  }
+  function authenticate(grant, body, email) {
+    var t = withTimeout(10000);
+    return fetch(CFG.url + '/auth/v1/token?grant_type=' + grant, {
       method: 'POST',
       headers: { apikey: CFG.publishableKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: s.refresh_token })
+      body: JSON.stringify(body),
+      signal: t.signal
     }).then(function (res) {
       return res.json().then(function (j) {
         if (!res.ok) throw errorFrom(res, j);
-        var next = { access_token: j.access_token, refresh_token: j.refresh_token,
-          expires_at: Date.now() + j.expires_in * 1000, email: s.email };
-        saveSession(next);
-        return next;
+        var s = sessionFrom(j, email);
+        saveSession(s);
+        return s;
       });
-    });
+    }).finally(t.done);
   }
+
+  // Refresh the access token when it is about to expire. Calls made at the same time share one
+  // refresh, because a refresh token works once.
+  var refreshing = null;
+  function ensureFresh() {
+    var s = session();
+    if (!s || !s.expires_at || s.expires_at - Date.now() > 60000) return Promise.resolve(s);
+    refreshing = refreshing || authenticate('refresh_token', { refresh_token: s.refresh_token }, s.email)
+      .finally(function () { refreshing = null; });
+    return refreshing;
+  }
+  function signIn(email, password) { return authenticate('password', { email: email, password: password }, email); }
 
   function request(method, path, opts) {
     opts = opts || {};
@@ -65,29 +79,15 @@
     });
   }
 
-  function signIn(email, password) {
-    var t = withTimeout(10000);
-    return fetch(CFG.url + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: { apikey: CFG.publishableKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password }),
-      signal: t.signal
-    }).then(function (res) {
-      t.done();
-      return res.json().then(function (j) {
-        if (!res.ok) throw errorFrom(res, j);
-        var s = { access_token: j.access_token, refresh_token: j.refresh_token,
-          expires_at: Date.now() + j.expires_in * 1000, email: (j.user && j.user.email) || email };
-        saveSession(s);
-        return s;
-      });
-    });
-  }
-
   function signOut() { saveSession(null); }
 
   function select(table, query, opts) { return request('GET', '/rest/v1/' + table + '?' + query, opts); }
   function insert(table, rows) { return request('POST', '/rest/v1/' + table, { body: rows, prefer: 'return=representation' }); }
+  // Insert, or act on the row that already has this id: overwrite it, or (keep = true) leave it alone.
+  function upsert(table, rows, keep) {
+    return request('POST', '/rest/v1/' + table + '?on_conflict=id', { body: rows, prefer: 'return=minimal,resolution=' + (keep ? 'ignore' : 'merge') + '-duplicates' });
+  }
+  function remove(table, filter) { return request('DELETE', '/rest/v1/' + table + '?' + filter, { prefer: 'return=minimal' }); }
   function patch(table, filter, body) { return request('PATCH', '/rest/v1/' + table + '?' + filter, { body: body, prefer: 'return=minimal' }); }
 
   // Row count for one table. Needs the signed-in policy; anon sees nothing.
@@ -107,6 +107,7 @@
     if (/invalid login credentials/i.test(m)) return 'The email or password is not right.';
     if (/email not confirmed/i.test(m)) return 'This login has not been confirmed yet. Ask Jimmy.';
     if (/jwt expired|invalid jwt|token is expired/i.test(m) || (e && e.status === 401 && session())) return 'Your sign-in has expired. Sign in again.';
+    if (/duplicate key|23505/i.test(m)) return 'There is already a line with this name in that place. Change the name, the place or the date.';
     if (/row-level security|permission denied|42501/i.test(m)) return 'Not allowed. Sign in with the family login.';
     if ((e && e.name === 'AbortError') || /failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'No connection to the family database. This device keeps its copy.';
     return 'Something went wrong with the family database: ' + m.slice(0, 120);
@@ -114,6 +115,6 @@
 
   root.WTCDb = {
     session: session, signIn: signIn, signOut: signOut,
-    select: select, insert: insert, patch: patch, count: count, explain: explain
+    select: select, insert: insert, upsert: upsert, patch: patch, remove: remove, count: count, explain: explain
   };
 })(typeof window !== 'undefined' ? window : globalThis);
