@@ -2,16 +2,8 @@
  * Pure: no page, no network. Pantry items are plain objects with name, status and expiry. */
 (function (root) {
   'use strict';
-  var DAY = 86400000;
+  var Stock = root.WTCStock;
 
-  function inStock(items) { return (items || []).filter(function (it) { return it.status === 'in_stock'; }); }
-  function isSoon(it, now) {
-    if (it.freshness === 'use soon' || it.freshness === 'use now' || it.freshness === 'past') return true;
-    if (!it.expires_on) return false;
-    var base = now || new Date();
-    var days = Math.round((new Date(it.expires_on + 'T00:00:00') - new Date(base.getFullYear(), base.getMonth(), base.getDate())) / DAY);
-    return days <= 3;
-  }
   function hits(stock, key) {
     var k = String(key || '').toLowerCase();
     if (!k) return [];
@@ -24,7 +16,7 @@
     (r.ingredients || []).forEach(function (ing) {
       var h = hits(stock, ing.match);
       ing.have = h.length > 0;
-      if (h.length) { matched++; h.forEach(function (it) { if (used.indexOf(it.id) === -1) used.push(it.id); if (isSoon(it, now)) soon = true; }); }
+      if (h.length) { matched++; h.forEach(function (it) { if (used.indexOf(it.id) === -1) used.push(it.id); if (Stock.isSoon(it, now)) soon = true; }); }
       else missing.push(ing.name);
     });
     var fl = (r.flourishes || []).map(function (f) { f.have = hits(stock, f.match).length > 0; return f; });
@@ -60,6 +52,6 @@
     return (b.sum.flourishes - a.sum.flourishes) || (a.diff.score - b.diff.score) || (a.r.name < b.r.name ? -1 : 1);
   }
 
-  root.WTCRecipes = { inStock: inStock, isSoon: isSoon, hits: hits, summary: summary, difficulty: difficulty, dots: dots,
-    personalOf: personalOf, lastCooked: lastCooked, byShelf: byShelf, timeScore: timeScore, ingScore: ingScore };
+  root.WTCRecipes = { hits: hits, summary: summary, difficulty: difficulty, dots: dots,
+    personalOf: personalOf, lastCooked: lastCooked, byShelf: byShelf };
 })(window);

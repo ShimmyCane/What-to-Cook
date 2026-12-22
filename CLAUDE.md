@@ -1,18 +1,19 @@
 # What to Cook — Claude Code pointer
 
-Purpose: a family kitchen tool. Captures pantry, fridge, freezer, tool and space stock from transcripts, photos or speech; swipe check-ins (ate or tossed); a recipe book with trials and family tastes; a food log per member; meal planning; and a shopping list.
+Purpose: a family kitchen inventory. **Record** what is in stock, track its **decay** and **usage**, and **restock** it. Recipes, Prep and Week read the same stock.
 
-- Design: `schematic.md`
-- Decisions and open questions: `convo/convo v0.2.md` (older: `convo v0.1.md`). Never compact; start a new version instead.
-- AI notes: `04 AI/What to Cook/brief.md` and `lessons.md`
-- Shared conventions: root `CLAUDE.md` (public repo, privacy rules), `04 AI/Supabase/brief.md` (prefix `wtc_`, registry)
-- Track: A. Family play
-- Database: Family project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`. SQL in `supabase/`: `what_to_cook_setup.sql` (one file; paste it whole) and the optional `test_001_what_to_cook.sql`. Not applied yet.
+- Design: `schematic.md` (current state). To do: `todo.md`.
+- Decisions: `convo/convo v1.1.md` is the latest. Never compact or edit older ones; start a new version instead.
+- Folders named `02 Refs/` and `04 AI/` in older notes are in the `ShimmyCane/Index` repo, not here.
+- Database: Family project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`, live. Structure: `supabase/schema.sql`.
 
 Rules:
-- Pantry, recipes, photos, transcripts and calories stay in Supabase or on the device, never in this repo. Calories are health data.
+- This repo is public. Pantry, recipes, photos, transcripts and calories stay in Supabase or on the device, never here: no family names, no kitchen contents. Calories are health data. Read them from the database.
+- A new table is readable only by the family: policy on `public.family_role() is not null`, never `using (true)`.
 - No secret keys in browser code. The publishable key only.
-- Database SQL is pasted by hand (`02 Refs/Skills/supabase_link.md`). Do not run `apply_migration` unless Jimmy asks.
-- Parser (`js/parse.js`) is pure and offline; keep it free of network calls.
+- Database SQL is pasted by hand. Do not run `apply_migration` unless the owner asks. Make the same change in `supabase/schema.sql`.
+- `js/stock.js` and `js/parse.js` are pure: no page, no storage, no network. Stock rules go in `stock.js`, with a test.
+- Every change to an amount goes through the ledger (`WTC.log` in `js/core.js`, or a `wtc_checkins` row from SQL). Usage is learned from it.
+- New version: change it in `js/config.js`, the `?v=` links in `index.html` and `foods.html`, and add a line to `js/content.js`. A test checks this.
 
-How to run: open `index.html` directly, or serve the folder. Data stays on the device until the Family database is wired.
+Run: serve the folder (`python3 -m http.server`) and open it; opened as a file, the recipes do not load. Test: `node --test` (no install).

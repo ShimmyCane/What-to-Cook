@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What to Cook</title>
-<link rel="stylesheet" href="style.css?v=0.9.4">
+<link rel="stylesheet" href="style.css?v=0.10.0">
 </head>
 <body>
 <header class="top">
@@ -16,6 +16,7 @@
   <button class="tab on" data-tab="pantry" type="button">🏠 Kitchen</button>
   <button class="tab" data-tab="recipes" type="button">📖 Recipes</button>
   <button class="tab" data-tab="capture" type="button">🎙️ Add</button>
+  <button class="tab" data-tab="restock" type="button">🛒 Restock</button>
   <button class="tab" data-tab="prep" type="button">🍱 Prep</button>
   <button class="tab" data-tab="week" type="button">💡 Week</button>
 </nav>
@@ -31,7 +32,7 @@
       </label>
     </div>
     <p id="kitchenTotal" class="hint"></p>
-    <p class="hint">Swipe left: ate or tossed. Swipe right: remain. Tap: ⭐ favourite. Open <em>Details</em> to change the quantity or place.</p>
+    <p class="hint"><strong>Used</strong> logs an amount; that is how the app learns how fast a food goes. Swipe left: finished or tossed. Swipe right: remain. Tap: ⭐ favourite.</p>
 
     <section class="panel" data-panel="cleanup" id="cleanupPanel">
       <button class="panelHead" type="button" aria-expanded="true"><span>🧹</span><span class="grow">Use soon (<span id="cleanCount">0</span>)</span><span class="mark">▾</span></button>
@@ -45,6 +46,7 @@
 
     <div id="groups" aria-live="polite"></div>
     <p id="groupsEmpty" class="empty" hidden>Nothing in stock here. Use 🎙️ Add.</p>
+    <ul id="gone" class="slots"></ul>
   </section>
 
   <section id="tab-recipes" class="view" hidden>
@@ -96,6 +98,31 @@
     </div>
     <p id="saveNote" class="hint" hidden></p>
   </section>
+
+  <section id="tab-restock" class="view" hidden>
+    <h2>Restock</h2>
+    <div class="weekgrid">
+      <div class="panelcol">
+        <h3>Running out</h3>
+        <p class="hint">Finished lately, or a week or less left at the usual rate.</p>
+        <ul id="lowList" class="slots"></ul>
+        <button id="lowAddAll" type="button" hidden>+ Add all to the list</button>
+      </div>
+      <div class="panelcol">
+        <h3>Shopping list</h3>
+        <form id="shopAdd" class="row">
+          <label class="grow">Add something<input type="text" id="shopName" placeholder="e.g. 2 bags of rice" autocomplete="off"></label>
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <ul id="shopList" class="slots"></ul>
+        <button id="putAway" type="button" class="big primary" disabled>📦 Put away what I bought</button>
+        <p class="hint">Tick what you bought, then put it away: check the amounts and dates once, and it goes into stock.</p>
+      </div>
+    </div>
+    <h3>Used and tossed, last 30 days</h3>
+    <ul id="usageList" class="slots"></ul>
+  </section>
+
   <section id="tab-prep" class="view" hidden>
     <h2>Meal prep</h2>
     <p class="hint">Everything in stock is ticked. Untick what you cannot or will not use; recipes on the left use only the ticked items.</p>
@@ -176,8 +203,9 @@
   <section class="panel" data-panel="guess" data-open="false">
     <button class="panelHead" type="button" aria-expanded="false"><span>🔮</span><span class="grow">How the guess works</span><span class="mark">▸</span></button>
     <div class="panelBody">
-      <p class="hint">For things eaten over time (eggs, milk). Remaining = the quantity when it was last counted, minus the eats-per-day rate times the days since. Example: 60 counted a week ago, 5 a day, so about 25 (42%) left.</p>
-      <p class="hint">Feedback: <strong>ate more</strong> lowers the guess (rate up 25%), <strong>ate less</strong> raises it (rate down 20%), <strong>about right</strong> keeps it. Each one resets the count to the guess.</p>
+      <p class="hint">Every time you tap <strong>Used</strong>, finish something, or lower a quantity, the amount is logged. The rate is the total used in the last 60 days, divided by the days the food was in the kitchen. Only the same food in the same unit is added together.</p>
+      <p class="hint">For things nobody will tap for (eggs, milk), type <strong>Eats per day</strong> in Details. It replaces the learned rate and counts down by itself: 60 counted a week ago, 5 a day, so about 25 (42%) left. Then correct it: <strong>ate more</strong> raises the rate 25%, <strong>ate less</strong> lowers it 20%, <strong>about right</strong> keeps it.</p>
+      <p class="hint">Restock suggests a food when it was finished, is marked “running low”, or has a week or less left, and suggests enough for two weeks. Food past its date does not count as stock.</p>
     </div>
   </section>
 
@@ -232,21 +260,21 @@
   <option value="cup"></option>
 </datalist>
 
-<script src="js/config.js?v=0.9.4"></script>
-<script src="js/store.js?v=0.9.4"></script>
-<script src="js/util.js?v=0.9.4"></script>
-<script src="js/errors.js?v=0.9.4"></script>
-<script src="js/db.js?v=0.9.4"></script>
-<script src="js/parse.js?v=0.9.4"></script>
-<script src="js/recipelib.js?v=0.9.4"></script>
-<script src="js/core.js?v=0.9.4"></script>
-<script src="js/content.js?v=0.9.4"></script>
-<script src="js/sync.js?v=0.9.4"></script>
-<script src="js/pantry.js?v=0.9.4"></script>
-<script src="js/capture.js?v=0.9.4"></script>
-<script src="js/recipes.js?v=0.9.4"></script>
-<script src="js/plan.js?v=0.9.4"></script>
-<script src="js/settings.js?v=0.9.4"></script>
-<script src="js/app.js?v=0.9.4"></script>
+<script src="js/config.js?v=0.10.0"></script>
+<script src="js/util.js?v=0.10.0"></script>
+<script src="js/db.js?v=0.10.0"></script>
+<script src="js/stock.js?v=0.10.0"></script>
+<script src="js/parse.js?v=0.10.0"></script>
+<script src="js/recipelib.js?v=0.10.0"></script>
+<script src="js/core.js?v=0.10.0"></script>
+<script src="js/content.js?v=0.10.0"></script>
+<script src="js/sync.js?v=0.10.0"></script>
+<script src="js/pantry.js?v=0.10.0"></script>
+<script src="js/capture.js?v=0.10.0"></script>
+<script src="js/restock.js?v=0.10.0"></script>
+<script src="js/recipes.js?v=0.10.0"></script>
+<script src="js/plan.js?v=0.10.0"></script>
+<script src="js/settings.js?v=0.10.0"></script>
+<script src="js/app.js?v=0.10.0"></script>
 </body>
 </html>

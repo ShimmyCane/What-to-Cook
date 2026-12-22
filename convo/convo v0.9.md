@@ -1,16 +1,16 @@
 # What to Cook — Convo v0.9
 
 **Project:** What to Cook
-**Round:** 9. Voice note from Jimmy on the recipe display, flourishes, difficulty, meal prep and weekly ideas. Ideas only; nothing is built from this round yet.
+**Round:** 9. Voice note from the owner on the recipe display, flourishes, difficulty, meal prep and weekly ideas. Ideas only; nothing is built from this round yet.
 
 ## What I heard
 
 1. **The screen is cluttered.** Too many boxes and outlines. With many ingredients it needs grouping, and fewer borders.
-2. **Recipes work.** The generated recipes are good: a Google link and a plain ingredient list. Jimmy did not know the pantry could make this many dishes.
+2. **Recipes work.** The generated recipes are good: a Google link and a plain ingredient list. The owner did not know the pantry could make this many dishes.
 3. **Flourishes.** Extras that lift a dish: aromatics (carrot, celery, onion: the mirepoix idea), garnishes, anything that adds depth or a sub-flavour. Shown apart from the base ingredients.
 4. **Rank by difficulty.** A mix of time, ingredient count, a personal rating, and how intricate the steps are (pan-sear then bake is harder than bake). Split *total time* from *cook time*.
 5. **Meal prep tab.** Weekend use: pick the ingredients to clear from the fridge, then see what can be made from those plus the rest of the pantry. Strict: nothing the pantry does not have.
-6. **Substitutions are a later step.** Green check = have it, yellow check = a substitute is possible. Not now. In meal prep, show *fully covered* first, then *partial*, so Jimmy can guess substitutes by eye.
+6. **Substitutions are a later step.** Green check = have it, yellow check = a substitute is possible. Not now. In meal prep, show *fully covered* first, then *partial*, so the owner can guess substitutes by eye.
 7. **Ideas for the week.** A new front-page section. Five dinners (major proteins) and five breakfasts. No portions, no times. Breakfasts lean on staples, so they depend less on the ingredient list.
 
 ## Display: three ways to cut the clutter
@@ -59,7 +59,7 @@ How they work:
 - Each recipe has a short list of **suggested flourishes**, with the role. The card shows ✅ for those in the pantry. Only the pantry ones are highlighted; missing ones stay quiet, so they never read as a shopping demand.
 - A **flourish score** per recipe is the count of suggested flourishes in stock. It can sort within a group ("make it amazing": ready and 4 flourishes at hand).
 - Tapping a flourish role opens a tip line ("fish sauce: a teaspoon late in cooking adds depth").
-- Dormant pantry items with no use (the dried anchovies in the to-do list) can be offered here as a role match. That answers that open question.
+- Dormant pantry items with no use (listed in the to-do notes) can be offered here as a role match. That answers that open question.
 
 ## Difficulty
 
@@ -86,7 +86,7 @@ Added to `recipes_explore.json` (and later `wtc_recipes`): `prep_min`, `wait_min
 1. **Pick** the ingredients to clear (tick from the pantry, with use-soon items first).
 2. **Result**, in two sections:
    - **Fully covered**: every ingredient in the recipe is in stock. Anything the recipe needs that is not in the pantry makes it *partial*; nothing is invented.
-   - **Partial**: grouped by how many are missing (1, 2, 3+), with the missing items named in plain text. Jimmy supplies substitutes by eye.
+   - **Partial**: grouped by how many are missing (1, 2, 3+), with the missing items named in plain text. The owner supplies substitutes by eye.
 3. **Ranking** inside each section: recipes using the most picked ingredients first, then difficulty, then flourishes in stock.
 4. Flourishes do not count toward "fully covered", only base and aromatic ingredients do.
 5. A batch view is a later idea: pick several recipes that share the picked ingredients so one prep session covers a week.
@@ -95,7 +95,7 @@ Added to `recipes_explore.json` (and later `wtc_recipes`): `prep_min`, `wait_min
 
 - A separate file, `substitutions.json`, researched once: grouped by role (protein swaps, dairy, sauces and condiments, fats, acids, baking). Baking needs its own ratios and is the hardest group; treat it last.
 - In recipes: green check = have it, yellow check = a substitute is in the pantry (shown with the swap). Not built until the file exists.
-- Jimmy's note: staples cover most baking, proteins swap freely, and the family already has many sauces, so this should be straightforward.
+- The owner's note: staples cover most baking, proteins swap freely, so this should be straightforward.
 
 ## Ideas for the week (new front-page section)
 
@@ -124,7 +124,7 @@ None yet. This round adds only this note and the to-do items. Build order if app
 5. Ideas for the week: should the dinner five avoid anything cooked in the last week (needs trials logged)?
 6. Where should Ideas for the week live: a tab in the pantry page, or its own page linked from the front?
 
-## Answers (Jimmy, 2026-11-12) and what was built (app 0.9.0)
+## Answers (the owner, 2026-11-12) and what was built (app 0.9.0)
 
 1. **Layout:** A, grouped shelves. Built, with the list view (B) as a toggle.
 2. **Flourishes:** go. Written by Claude for all 50 starter recipes (205 suggestions, each with a role and a tip). To be corrected by the family.
@@ -137,12 +137,12 @@ Notes on the build:
 - Recipe maths (pantry match, difficulty, shelves) is in `js/recipelib.js`, pure and offline.
 - `breakfast_ideas.json` holds 12 breakfast ideas matched against staples.
 - Aromatics are written as flourishes with role `aromatic` (no separate field on ingredients); the card back shows them under their own heading.
-- Trials are in the device's local storage (`wtc.recipeTrials`). Moving them to `wtc_recipe_trials` (with a `difficulty` column) needs a SQL paste, left for Jimmy.
+- Trials are in the device's local storage (`wtc.recipeTrials`). Moving them to `wtc_recipe_trials` (with a `difficulty` column) needs a SQL paste, left for the owner.
 - Checked headless at 390 px: shelves, flip, list view, link to a card from Prep, prep results, week plan, shuffle, sort toggle; no JS errors, no sideways scroll. Not checked on a real phone.
 
 ## Notes round (2026-11-12, app 0.9.3)
 
-From `wtc_notes` (read only; left open until Jimmy confirms):
+From `wtc_notes` (read only; left open until the owner confirms):
 - *Recipe book right after Kitchen, same setup as the other pages:* now a tab (`js/recipes.js`); `recipes.html` redirects to it. Prep and Week open recipes in the tab.
 - *Prep and Week panels need a background:* both sides are solid soft panels; Week now shows dinners and breakfasts side by side on a wide screen.
 - *"I don't see my pantry anymore, even after signing in":* not reproduced. The live data (100 in-stock lines) renders correctly. Most likely a browser holding an old `pantry.js` against the new page, since the note says version 0.9.1 while the tab was already named Kitchen. Fix: scripts and style now carry a version in the URL, and Kitchen shows an "N in stock" line. Groups still start folded as asked. If it happens again, say what the screen shows.

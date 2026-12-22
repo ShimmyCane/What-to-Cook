@@ -1,117 +1,71 @@
 # What to Cook — Schematic
 
-**Status:** MVP-1 on the device, pantry v0.2.0 (use-soon cards, swipe, predicted index, Apple Voice Memo input). Database SQL written, its test passed on the live Family project, not applied.
-**Track:** A. Family play (household tool: few words, big touch targets, secondary options in ⚙️). See `02 Refs/Skills/project_track.md`.
-**Database:** Supabase **Family** project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`, RLS on, anon revoked. SQL in `supabase/`: one file, `what_to_cook_setup.sql`, plus the optional `test_001_what_to_cook.sql`. Not applied yet; applied by Jimmy pasting the file.
-**Private data:** pantry, recipes, photos, transcripts and calories live in Supabase or on the device, never in this public repo.
-**Decisions:** `convo/convo v0.2.md`, `convo v0.3.md` (food journal), `convo v0.4.md` (pantry behaviour).
+A family kitchen inventory: one record of what is in the house, and four things done with it.
 
-## Purpose
+    RECORD            USE                   DECAY                RESTOCK
+    🎙️ Add        →   Used / finished   →   shelf life left  →   running out → 🛒 list
+    memo, typed       tossed, recount       use soon             bought → 📦 put away
+       ▲                                                                     │
+       └─────────────────────────────────────────────────────────────────────┘
 
-A family kitchen tool that knows what is in the fridge, pantry, freezer, the tools and the space, tells the family what to use up first, learns what they like, and helps decide what to cook.
+Recipes, Prep and Week only read the stock. Status: live on GitHub Pages, version in `js/config.js`.
 
-## Pantry screen (v0.2.0)
+## The record
 
-- **Use soon** (collapsible, top): food that expires within three days, or has passed its date, and was not kept today. Shown as cards with a coral edge.
-- **Pantry, fridge and freezer** (collapsible): everything else in stock, favourites first, filtered by place.
-- **Swipe left** on a card: a choice appears, *Ate it* or *Tossed*. The item's status changes.
-- **Swipe right**: *remain*. Logged as reviewed today, so the card leaves Use soon until tomorrow.
-- **Tap** the card: ⭐ favourite (or back to ☆).
-- **Details and quantity** (collapsed inside each card): quantity, unit, *eats per day*, expiry date, place, notes. *Save* keeps the card open; *Save and next ▸* (Use soon only) opens the next card to go through them in order.
+Two tables hold everything. Rates, forecasts and suggestions are worked out from them each time and never saved.
 
-## Predicted index (things eaten over time)
+- **`wtc_items`: the lines.** One row per food, expiry date and place. Same name, date and place is the same line; a new date is a new line. The database enforces this for lines in stock. Rows are never deleted: they end as `eaten`, `used_up` or `tossed`.
+- **`wtc_checkins`: the ledger.** What happened to each line, append-only. `quantity_used` is the amount, in the line's unit.
 
-For items with a quantity and an *eats per day* rate:
-
-    remaining ≈ quantity at the last count − eats per day × days since that count
-
-Example: 60 eggs counted a week ago, eating 5 a day, so about 25 left (42%).
-
-Feedback buttons on the card:
-- **Ate more**: the guess was too high. The count resets to the guess and the rate goes up 25%.
-- **About right**: the count resets to the guess; rate unchanged.
-- **Ate less**: the guess was too low. The count resets to the guess and the rate goes down 20%.
-
-Settings → *How the guess works* explains this in plain words. Each feedback is logged as a check-in.
-
-## Input routes, one review step
-
-Every route produces draft items, shown on the review screen with a tick per item. Nothing is saved without the tick. Each draft shows whether it will update an existing line.
-
-| Route | How it works | Status |
+| What someone does | Ledger row | Line |
 |---|---|---|
-| Apple Voice Memo transcript | Paste the memo's transcript (the usual route); sorted on the device by rules (`js/parse.js`) | built |
-| Typed or spoken here | Type, or speak with browser speech recognition where supported | built |
-| Photo (Claude) | Claude reads the photo, creates the JSON and writes it **straight to the database**. Nothing is pasted by hand. | planned, needs the database |
-| Claude-sorted transcript | Claude sorts a transcript and writes straight to the database, same rules as the photo route | planned, needs the database |
+| **Used** (any amount) | `ate`, amount | quantity goes down; at zero, `used_up` |
+| Swipe left, **Finished it** | `ate`, all of it | `eaten` |
+| Swipe left, **Tossed** | `tossed`, what was left | `tossed` |
+| Swipe right, remain | `kept` | leaves Use soon until tomorrow |
+| Lower quantity in Details or a new list | `ate`, the difference (recount) | new count |
+| Higher quantity | none (a correction) | new count |
+| Put away, same line | none | bought amount is added |
 
-**Duplicate rule (all routes):** the same name, expiry date and place *overwrites* the existing line (quantity and unit take the new values, the count date is today). The same name with a *new expiry date* is a *new line*, so each version of an item keeps its own date. The database enforces this with a partial unique index on in-stock lines.
+## The rules (`js/stock.js`)
 
-## Transcript archive
+**Decay.** Fridge items without a date get one on entry from the food list (`wtc_foods.fridge_days`), marked as a guess. *Use soon* is three days or fewer to the date, or past it. The freshness word only counts for lines without a date. The bar on a card is the share of shelf life left.
 
-Every save archives the raw transcript in full (method, time, how many lines were new or updated). Settings → *Transcript archive* lists them, each one collapsed to its text.
+**Usage.** Rate = the amount used in the last 60 days ÷ the days the food was in the kitchen (at least 7). Same food name and same unit only. *Eats per day*, typed by hand, replaces the learned rate and counts down by itself; *ate more / about right / ate less* corrects it.
 
-## The item model (`wtc_items`)
+**Restock.** A food is suggested when:
+- it was finished in the last 60 days and none is in stock (not if the last of it was tossed),
+- 7 days or fewer are left at its rate (lines past their date do not count), or
+- it is marked "running low", or its quantity is 0.
 
-One row per stock line. Fields: name, kind (dry / wet / tool / space), category, subcategory, quality, quantity and unit, servings remaining, expiry date, freshness, stored location, purchase cost, notes, status (in stock / eaten / tossed / used up), source (which input route), raw text, purchased date, counted date, eats per day, favourite, reviewed date.
+The suggested amount covers 14 days, or is the last quantity if there is no rate yet. The numbers are in `RULES` at the top of `stock.js`.
 
-## Swipe check-ins (`wtc_checkins`)
+**Limits.** Foods match by exact name, so "Eggs" and "Eggs, brown" learn separately. Units are free text and are never converted.
 
-Each swipe, tap-to-choose, remain or rate feedback is recorded with the family member checking, the time and the action (ate, tossed, kept, ate_more, ate_about_right, ate_less). This is the occasional check: it keeps stock true without a separate stock-take.
+## Code
 
-## Recipes and tastes
+Plain scripts, no build step, loaded in this order by `index.html`:
 
-- `wtc_recipes`: name, photo path, cook time, servings, favourite, wish, steps, notes.
-- `wtc_recipe_ingredients`: ingredient lines per recipe.
-- `wtc_recipe_trials`: each time a recipe is cooked, the outcome (great / good / ok / not again) and notes. This is the "how did it turn out?" record, and what makes "last month you liked X" possible.
-- `wtc_taste_votes`: each member's 1–5 score per recipe. Latest vote per member counts.
-- `wtc_photos`: recipe photos as small base64 rows, in a separate table for now (answer to Q13). Resize to about 200 KB before saving.
+| File | What it does |
+|---|---|
+| `js/config.js` | Version, database address, publishable key |
+| `js/util.js` | Device storage, ids, error log, elements |
+| `js/db.js` | Database client: sign-in, select, upsert, patch, remove |
+| `js/stock.js` | Stock maths (pure, tested) |
+| `js/parse.js` | Spoken or typed list → draft items (pure, tested) |
+| `js/recipelib.js` | Recipe maths: pantry match, difficulty |
+| `js/core.js` | Shared state, the ledger, events, tabs, panels |
+| `js/content.js` | Version log, to-do and page links shown in Settings |
+| `js/sync.js` | Pull and push |
+| `js/pantry.js`, `capture.js`, `restock.js`, `recipes.js`, `plan.js`, `settings.js` | The screens |
+| `js/app.js` | Start-up |
 
-## Food log (`wtc_food_log`)
+`foods.html` is the food list (fridge days per food). `recipes.html` only redirects old links. `data/` holds the starter recipes, breakfasts and cuisines: public content, not the family's.
 
-Per family member: date, meal, recipe (optional), description, calories (optional). Calories are health data, so the table is family sign-in only, never committed. Calorie privacy between members is a future to-do (convo v0.4, item 7).
+Screens talk through events (`pantry` when stock changes, `tab:<name>` when a tab opens).
 
-## Planning and shopping (planned)
+## Sync
 
-- `wtc_plan`: one dinner slot per day to start; a recipe or a note.
-- `wtc_shopping`: generated from the plan and wish recipes (needed minus pantry), or added by hand. Ticked items stay ticked.
-- Quick plan ("What can I cook?") ranks favourites by how many ingredients are in stock, then by cook time.
+The device copy is written first, so everything works offline and signed out. When signed in, unsent rows go up and the rest comes down at start. Unsent rows always win over pulled ones. Every row carries its own id, so sending one twice never makes a second. A refused row is reported and skipped; without a connection, everything waits.
 
-## Family members
-
-`family_members` is owned by the habits app and read here (names and colours). Member columns in this app are plain uuids with no foreign key, so a change to the family list never touches this app's rows. Until the family sign-in is wired, the page uses a names-only list kept on the device.
-
-## Settings (⚙️)
-
-Per `02 Refs/Skills/settings_gear.md`, and the request in convo v0.4:
-- **Pages**: links to Pantry and Add now; the planned pages are listed with what they wait for.
-- **Family members** (this device, until sign-in).
-- **How the guess works** (plain-words explanation of the predicted index).
-- **Transcript archive** (every raw transcript, in full).
-- **Version log** (what changed in each version).
-- **Notes log** (feedback, saved with the screen it was typed on; sent to `wtc_notes` when signed in, kept on the device otherwise).
-- **Show errors** (opt-in, at the bottom of the page).
-- Database check and sign-in: when the database is wired.
-
-## Offline-first
-
-Live database (8 s timeout) → last good copy on the device → empty state. Right now only the device copy exists (local storage keys `wtc.*`). Nothing is bundled as personal data.
-
-## Increments
-
-1. **MVP-1 (done on the device):** pantry with use-soon cards, swipe, favourites, quantity tweak with Save and next, predicted index with feedback; Apple Voice Memo and typed transcripts with review, duplicate overwrite and archive; settings with pages, version log, notes log, errors opt-in.
-2. **MVP-2 (next):** Family database applied by paste (`001`), the page wired to it, database check in ⚙️, photo route (Claude writes the rows), recipe book with photos, trials and tastes.
-3. **MVP-3:** food log per member with calories and daily totals.
-4. **MVP-4:** week calendar and quick plan.
-5. **MVP-5:** wish list and shopping list generated from the plan.
-6. **MVP-6:** Claude-sorted transcript and AI review, written straight to the database.
-7. **Planned extension: food journal** (`convo v0.3.md`, name to confirm: Digital Kitchen, Twin Kitchen or Food Lab). One journal of what the family ate and where: home meals, restaurant visits, brands and favourites, each with a date, who, a rating per member and a note. A cuisine tag shows what has been practised. No addresses stored.
-
-Each increment is smoke-tested (`02 Refs/Skills/smoke_test.md`) before it is called working.
-
-## Verified vs. not verified
-
-- Verified (headless Chromium, 390 px): 19 checks on the pantry flows (use-soon split, predicted index 25 left (42%), ate less feedback, favourite tap, Save and next, swipe right remain, swipe left choice and ate, duplicate line rule, transcript archived in full, version and archive panels, no horizontal scroll, no JS errors). Script: `scratchpad/flow.js` (not committed).
-- Verified: the parser on sample lines; the page at phone and iPad width.
-- Verified on the live Family project: the rolled-back test (`test_001`) returns all five checks true (RESULT, rolled back); `family_members` columns and policies read; no `wtc_` tables exist yet.
-- Not verified: the SQL is not applied; the database link is not wired; no real phone, real touch or real speech; no real family sign-in.
+Row-level security: only logins in `family_user_roles` (`supabase/lock_to_family.sql`); `anon` has no access. Family names are read from `family_members`. The other `wtc_*` tables (plan, trials, votes, food log, journal, photos) exist but no screen uses them yet.

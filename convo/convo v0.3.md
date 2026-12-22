@@ -3,7 +3,7 @@
 **Project:** What to Cook
 **Round:** 3. Scope widened. Recorded as plans only; no tables added yet.
 
-## New direction (from Jimmy)
+## New direction (from the owner)
 
 1. The app can also hold **favourite restaurants**, **favourite brands** and **favourite meals**.
 2. In general it compiles a **family food journal**: what we ate, where, what we thought of it, and what we'd cook again.
@@ -15,7 +15,7 @@
 - "Cuisine practice" is a tag on recipes, meals and restaurants (for example Thai, Mexican, Japanese), so the app can show what the family has tried per cuisine and what is still to try.
 - Restaurants, brands and meals are favourites lists with a rating per family member, the same way recipe tastes work.
 
-## Questions for Jimmy
+## Questions for the owner
 
 4. Which name should the app carry: Digital Kitchen, Twin Kitchen or Food Lab? Or is one of them a page inside What to Cook (for example "Food Lab" as the cuisine-practice page)?
 5. Should cuisines be a fixed list (the family picks from it) or free tags?

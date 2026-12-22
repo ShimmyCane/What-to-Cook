@@ -3,7 +3,7 @@
 **Project:** What to Cook
 **Round:** 2. Answers to v0.1 given as a direction: build it, on the Family database, with the wider scope below. Questions still open are listed at the end.
 
-## Decisions (from Jimmy)
+## Decisions (from the owner)
 
 1. **Build it anyway.** Not waiting on the existing-apps question.
 2. **Database:** the Family project (`twvqvutrcobedvuhnzxq`), tables prefixed `wtc_`, linked to the family sign-in. (Answers v0.1 Q22.)
@@ -20,7 +20,7 @@
 8. **Food log per family member**, including calories per member.
 9. **Link to the family database.**
 
-## Open questions for Jimmy
+## Open questions for the owner
 
 10. Photo route: does Claude read the photo in the chat, and you paste back the JSON? (The AI JSON loop, `02 Refs/Skills/ai_json_loop.md`, is the model for this: no key in the browser.)
 11. Calories: which member entries are private from other members? Owner-only is possible with `platform_is_owner()`, but needs your owner row added by hand.

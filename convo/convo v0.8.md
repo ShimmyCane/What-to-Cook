@@ -8,12 +8,12 @@
 1. **Names and starting point.** The family version is the starting point. Other versions can start from it.
 2. **Versions.** Separate full takeoffs are allowed, but not required. A tweak is fine.
 3. **Tweaks.** A tweak shows the person's small logo in the corner of the card.
-4. **Names.** Each version carries that person's name. Still to confirm: whether Athena and Felix should edit or only read (see open items).
+4. **Names.** Each version carries that person's name. Still to confirm: whether the children should edit or only read (see open items).
 5. **Taste votes.** Keep 1–5. Five means loved too much: "king among kings".
 6. **Pantry links.** Yes. Each ingredient links to the food list, so the recipe shows "we have this" or "we don't have it".
 7. **Photos.** Yes. Photos are uploaded to the database, as planned.
 
-## Design direction (from Jimmy)
+## Design direction (from the owner)
 
 - A digital scrapbook: a bunch of cards laid out on a table, as a full tile.
 - Browse the cards. Opening a card flips it over, like a recipe card: the back holds the detail.
@@ -44,6 +44,6 @@ Sources: [Recipe Kit card templates](https://help.getrecipekit.com/article/782-r
 
 ## Open
 
-1. Should Athena and Felix edit recipes and add scores, or only read the book and tap a score?
+1. Should the children edit recipes and add scores, or only read the book and tap a score?
 2. Which small logo for each person? (A letter in a coloured circle is the simplest; a drawn sticker needs an image.)
 3. The flip-card layout: needs a look at a working example before the build.

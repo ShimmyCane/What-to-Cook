@@ -2,23 +2,19 @@
  * recipe file; neither writes to the pantry. Recipe maths lives in recipelib.js. */
 (function (root) {
   'use strict';
-  var WTC = root.WTC, R = root.WTCRecipes, $ = WTC.$;
-  var KEY_OFF = 'wtc.prepOff', KEY_WEEK = 'wtc.week', KEY_TRIALS = 'wtc.recipeTrials', KEY_FAV = 'wtc.recipeFav', KEY_START = 'wtc.recipeStart';
+  var WTC = root.WTC, R = root.WTCRecipes, S = root.WTCStock, Store = root.WTCStore, $ = WTC.$, el = root.WTCUtil.el, list = Store.readList;
+  var KEY = WTC.KEY, KEY_OFF = 'wtc.prepOff', KEY_WEEK = 'wtc.week';
   var recipes = [], breakfasts = [], loaded = false, off = [], search = '';
-  var PLACES = [['fridge', 'Fridge'], ['freezer', 'Freezer'], ['pantry', 'Pantry'], ['other', 'Other']];
 
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function list(key) { var v = WTCStore.read(key, []); return Array.isArray(v) ? v : []; }
-  function stock() { return R.inStock(WTC.state.items).filter(function (it) { return it.kind !== 'tool' && it.kind !== 'space'; }); }
-  function summaries() {
-    var st = stock();
-    return recipes.map(function (r) { return { r: r, sum: R.summary(r, st), diff: R.difficulty(r, R.personalOf(list(KEY_TRIALS), r.id)) }; });
+  function stock() { return S.inStock(WTC.state.items).filter(S.isFood); }
+  function summaries(st) {
+    return recipes.map(function (r) { return { r: r, sum: R.summary(r, st), diff: R.difficulty(r, R.personalOf(list(KEY.recipeTrials), r.id)) }; });
   }
 
   // ---------- meal prep ----------
   // Every in-stock item starts ticked. Unticked ids are kept in "off", so new stock is ticked on arrival.
   function isOn(it) { return off.indexOf(it.id) === -1; }
-  function saveOff() { WTCStore.write(KEY_OFF, off); renderPrep(); }
+  function saveOff() { WTC.write(KEY_OFF, off); renderPrep(); }
   function setOn(arr, on) {
     arr.forEach(function (it) {
       var at = off.indexOf(it.id);
@@ -49,10 +45,8 @@
       var row = el('div', 'picks'); arr.sort(function (x, y) { return x.name < y.name ? -1 : 1; }).forEach(function (it) { row.appendChild(pickChip(it)); });
       box.appendChild(row);
     }
-    group('⏰ Use soon', st.filter(function (it) { return R.isSoon(it); }));
-    PLACES.forEach(function (p) {
-      group(p[1], st.filter(function (it) { return !R.isSoon(it) && (it.stored_location === p[0] || (p[0] === 'other' && ['fridge', 'freezer', 'pantry'].indexOf(it.stored_location) === -1)); }));
-    });
+    group('⏰ Use soon', st.filter(function (it) { return S.isSoon(it); }));
+    S.PLACES.forEach(function (p) { group(p.label, st.filter(function (it) { return !S.isSoon(it) && S.placeOf(it) === p.id; })); });
     if (!st.length) box.appendChild(el('p', 'empty', 'Nothing in stock matches. Add food with 🎙️ Add.'));
   }
   function row(x, extra) {
@@ -72,9 +66,7 @@
     if (!loaded) { out.appendChild(el('p', 'hint', 'Loading recipes…')); return; }
     var all = stock(), on = all.filter(isOn);
     if (!on.length) { out.appendChild(el('p', 'empty', all.length ? 'Nothing is ticked. Tick some items on the right.' : 'Nothing in stock yet. Add food with 🎙️ Add.')); return; }
-    var cand = recipes.map(function (r) {
-      return { r: r, sum: R.summary(r, on), diff: R.difficulty(r, R.personalOf(list(KEY_TRIALS), r.id)) };
-    }).filter(function (x) { return x.sum.matched > 0; });
+    var cand = summaries(on).filter(function (x) { return x.sum.matched > 0; });
     // use-soon food first, then more flourishes, then easier
     cand.sort(function (a, b) { return (b.sum.soon - a.sum.soon) || (b.sum.flourishes - a.sum.flourishes) || (a.diff.score - b.diff.score); });
     var full = cand.filter(function (x) { return x.sum.ready; });
@@ -94,17 +86,16 @@
   }
 
   // ---------- ideas for the week ----------
-  function today() { return WTC.todayIso(); }
-  function daysAgo(iso) { return iso ? WTC.daysBetween(WTC.parseDay(iso), WTC.today()) : 9999; }
+  function daysAgo(iso) { return iso ? S.daysBetween(S.parseDay(iso), S.today()) : 9999; }
   function loadWeek() {
-    var w = WTCStore.read(KEY_WEEK, null);
+    var w = Store.read(KEY_WEEK, null);
     return w && typeof w === 'object' ? w : { sort: 'new', dinners: [], breakfasts: [] };
   }
-  function saveWeek(w) { WTCStore.write(KEY_WEEK, w); }
+  function saveWeek(w) { WTC.write(KEY_WEEK, w); }
 
   function dinnerPool(sort, avoidIds) {
-    var fav = list(KEY_FAV), started = list(KEY_START), trials = list(KEY_TRIALS);
-    return summaries().filter(function (x) {
+    var fav = list(KEY.recipeFav), started = list(KEY.recipeStart), trials = list(KEY.recipeTrials);
+    return summaries(stock()).filter(function (x) {
       var r = x.r;
       if (r.kind !== 'dinner' || !r.protein || r.protein === 'none' || r.protein === 'veg') return false;
       if (x.sum.missing.length > 2) return false;
@@ -146,7 +137,7 @@
   }
   function plan(newSort) {
     var w = loadWeek(); if (newSort) w.sort = newSort;
-    w.dinners = pickDinners(w.sort, []); w.breakfasts = pickBreakfasts([]); w.made = today();
+    w.dinners = pickDinners(w.sort, []); w.breakfasts = pickBreakfasts([]); w.made = WTC.todayIso();
     saveWeek(w); renderWeek();
   }
   function shuffleOne(kind, at) {
@@ -189,7 +180,7 @@
   function renderWeek() {
     if (!loaded) return;
     var w = loadWeek();
-    if (!w.dinners.length && !w.breakfasts.length) { w.dinners = pickDinners(w.sort, []); w.breakfasts = pickBreakfasts([]); w.made = today(); saveWeek(w); }
+    if (!w.dinners.length && !w.breakfasts.length) { w.dinners = pickDinners(w.sort, []); w.breakfasts = pickBreakfasts([]); w.made = WTC.todayIso(); saveWeek(w); }
     document.querySelectorAll('[data-wsort]').forEach(function (b) { b.classList.toggle('on', b.dataset.wsort === w.sort); });
     $('weekNote').textContent = '';
     [['dinner', 'dinners', 'weekDinners'], ['breakfast', 'breakfasts', 'weekBreakfasts']].forEach(function (k) {
@@ -203,22 +194,19 @@
   $('prepSearch').addEventListener('input', function () { search = this.value; renderPicker(); });
   $('prepAll').addEventListener('click', function () { setOn(stock(), true); });
   $('prepNone').addEventListener('click', function () { setOn(stock(), false); });
-  $('prepSoon').addEventListener('click', function () { var st = stock(); setOn(st.filter(function (it) { return !R.isSoon(it); }), false); setOn(st.filter(function (it) { return R.isSoon(it); }), true); });
+  $('prepSoon').addEventListener('click', function () { var st = stock(); setOn(st.filter(function (it) { return !S.isSoon(it); }), false); setOn(st.filter(function (it) { return S.isSoon(it); }), true); });
   $('weekAgain').addEventListener('click', function () { plan(); });
   document.querySelectorAll('[data-wsort]').forEach(function (b) { b.addEventListener('click', function () { plan(b.dataset.wsort); }); });
-  document.querySelectorAll('.tab').forEach(function (b) {
-    b.addEventListener('click', function () { if (b.dataset.tab === 'prep') renderPrep(); if (b.dataset.tab === 'week') renderWeek(); });
-  });
-  WTC.on('pantry', function () { if (!$('tab-prep').hidden) renderPrep(); });
+  WTC.on('tab:prep', renderPrep);
+  WTC.on('tab:week', renderWeek);
+  WTC.on('pantry', function () { if (WTC.isShown('prep')) renderPrep(); });
 
   off = list(KEY_OFF);
-  Promise.all([fetch('recipes_explore.json').then(function (r) { return r.json(); }),
-               fetch('breakfast_ideas.json').then(function (r) { return r.json(); })]).then(function (res) {
+  Promise.all([WTC.loadJson('data/recipes.json'), WTC.loadJson('data/breakfasts.json')]).then(function (res) {
     recipes = res[0].recipes || []; breakfasts = res[1].ideas || []; loaded = true;
-    renderPrep(); renderWeek();
-  }).catch(function () {
-    WTC.reportError('Could not load the recipe files for meal prep and the week.');
-    $('prepOut').textContent = 'Could not load the recipes. Open this page from the nursery site.';
+    if (WTC.isShown('prep')) renderPrep();
+    if (WTC.isShown('week')) renderWeek();
+  }).catch(function (e) {
+    WTC.reportError('Recipes for Prep and Week: ' + e.message);
   });
-  WTC.renderPrep = renderPrep; WTC.renderWeek = renderWeek;
 })(window);

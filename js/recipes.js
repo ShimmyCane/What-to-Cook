@@ -1,23 +1,15 @@
 /* What to Cook — recipe book tab: shelves, flip cards, favourites, starts, versions and trials.
  * Lives in index.html as a tab. Recipe maths is in recipelib.js. */
-(function () {
-
+(function (root) {
   'use strict';
-  var KEY_FAV = 'wtc.recipeFav', KEY_START = 'wtc.recipeStart';
+  var WTC = root.WTC, R = root.WTCRecipes, S = root.WTCStock, DB = root.WTCDb, Store = root.WTCStore, $ = WTC.$, el = root.WTCUtil.el;
+  var KEY = WTC.KEY, KEY_VIEW = 'wtc.recipeView', KEY_SHELF = 'wtc.shelfOpen';
   var PALETTE = ['#fff3c4', '#cfe8c9', '#ffd9c7', '#bfeee0', '#e3d9ff', '#ffe1dc'];
-  var recipes = [], items = [], fav = [], started = [], filter = 'all';
-  var $ = function (id) { return document.getElementById(id); };
-
-  function readList(key) { var v = WTCStore.read(key, []); return Array.isArray(v) ? v : []; }
-  function writeList(key, v) { WTCStore.write(key, v); }
-
-  var R = window.WTCRecipes, KEY_TRIALS = 'wtc.recipeTrials', KEY_VIEW = 'wtc.recipeView', KEY_SHELF = 'wtc.shelfOpen';
-  var trials = [], view = 'shelves', shelfOpen = {};
-  function inStock() { return R.inStock(items); }
+  var recipes = [], fav = Store.readList(KEY.recipeFav), started = Store.readList(KEY.recipeStart), trials = Store.readList(KEY.recipeTrials);
+  var filter = 'all', view = 'shelves', shelfOpen = {};
 
   function googleUrl(name) { return 'https://www.google.com/search?q=' + encodeURIComponent(name + ' recipe versions'); }
 
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function listBlock(title, rows, haveKey) {
     var box = document.createDocumentFragment();
     if (!rows.length) return box;
@@ -70,9 +62,9 @@
     }
     var btns = el('div', 'btns');
     var b1 = el('button', '', isFav ? '⭐ Favourite' : '☆ Favourite'); b1.type = 'button';
-    b1.addEventListener('click', function (e) { e.stopPropagation(); toggle(fav, KEY_FAV, r.id); render(); reopen(r.id); share(r); });
+    b1.addEventListener('click', function (e) { e.stopPropagation(); toggle(fav, KEY.recipeFav, r.id); render(); reopen(r.id); share(r); });
     var b2 = el('button', '', isStart ? '▶ Started' : '▷ Start this'); b2.type = 'button';
-    b2.addEventListener('click', function (e) { e.stopPropagation(); toggle(started, KEY_START, r.id); render(); reopen(r.id); share(r); });
+    b2.addEventListener('click', function (e) { e.stopPropagation(); toggle(started, KEY.recipeStart, r.id); render(); reopen(r.id); share(r); });
     var a = el('a', '', '🔎 See versions'); a.href = googleUrl(r.name); a.target = '_blank'; a.rel = 'noopener';
     a.addEventListener('click', function (e) { e.stopPropagation(); });
     var b3 = el('button', '', 'Back'); b3.type = 'button';
@@ -87,8 +79,8 @@
     var cb = el('button', '', '🍳 Cooked it today'); cb.type = 'button';
     [hs, cb].forEach(function (x) { x.addEventListener('click', function (e) { e.stopPropagation(); }); });
     cb.addEventListener('click', function () {
-      trials.push({ id: r.id, on: todayIso(), hard: +hs.value || 0 });
-      writeList(KEY_TRIALS, trials); render(); reopen(r.id);
+      trials.push({ id: r.id, on: WTC.todayIso(), hard: +hs.value || 0 });
+      WTC.write(KEY.recipeTrials, trials); render(); reopen(r.id);
     });
     cf.appendChild(hs); cf.appendChild(cb); back.appendChild(cf);
     var last = R.lastCooked(trials, r.id);
@@ -99,18 +91,17 @@
     flip.addEventListener('click', function () { flip.classList.toggle('open'); });
     return flip;
   }
-  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
   // Keep the card turned over after a re-render, so the steps show at once.
-  function reopen(id) { var el = document.querySelector('.flip[data-id="' + id + '"]'); if (el) el.classList.add('open'); }
+  function reopen(id) { var f = document.querySelector('.flip[data-id="' + id + '"]'); if (f) f.classList.add('open'); }
 
   // ---- family database: favourites and starts are rows in wtc_recipes, keyed by "explore:<id>" in notes.
   // Start = wish (on the list to cook). Device copy first; the database wins when it has a row.
-  var DB = window.WTCDb, remote = {};
+  var remote = {};
   function setSave(msg) { $('saveState').textContent = msg; }
   function setIn(list, id, on) { var at = list.indexOf(id); if (on && at === -1) list.push(id); if (!on && at !== -1) list.splice(at, 1); }
   function saveRemote(r) {
-    if (!DB || !DB.session()) return Promise.resolve();
+    if (!DB.session()) return Promise.resolve();
     var body = { favourite: fav.indexOf(r.id) !== -1, wish: started.indexOf(r.id) !== -1, updated_at: new Date().toISOString() };
     // The family version is the starting point; other versions are tweaks with a person's name.
     var row = remote[r.id];
@@ -127,14 +118,21 @@
     });
   }
   // ---- versions: a tweak by one person, shown with their letter on the card's corner ----
-  var PEOPLE = [{ name: 'Jimmy', color: '#ffd166' }, { name: 'Ying', color: '#bfeee0' },
-                { name: 'Athena', color: '#ffc9a8' }, { name: 'Felix', color: '#cfe8c9' }];
+  // Names and colours come from family_members (owned by the habits app), never from this repo.
+  var KEY_PEOPLE = 'wtc.people', PEOPLE = Store.readList(KEY_PEOPLE);
+  function loadPeople() {
+    return DB.select('family_members', 'select=name,color&order=display_order.asc').then(function (res) {
+      PEOPLE = res.data || [];
+      WTC.write(KEY_PEOPLE, PEOPLE);
+    }, function (e) { WTC.reportError('Family names: ' + DB.explain(e)); });
+  }
   var versions = {};   // explore id -> wtc_recipes rows that are not the family version
   function logo(who) {
     var p = PEOPLE.filter(function (x) { return x.name === who; })[0] || { name: who || '?', color: '#e3d9ff' };
-    var el = document.createElement('span'); el.className = 'logo'; el.style.background = p.color;
-    el.textContent = String(p.name).charAt(0).toUpperCase(); el.title = p.name + "'s version";
-    return el;
+    p = { name: p.name, color: p.color || '#e3d9ff' };
+    var dot = el('span', 'logo', String(p.name).charAt(0).toUpperCase());
+    dot.style.background = p.color; dot.title = p.name + "'s version";
+    return dot;
   }
   function tweakOf(row) { var t = String(row.notes || ''); var at = t.indexOf('tweak: '); return at === -1 ? '' : t.slice(at + 7); }
   function versionBlock(r) {
@@ -149,9 +147,9 @@
       });
       box.appendChild(ul);
     }
-    if (!DB || !DB.session() || !remote[r.id]) {
+    if (!DB.session() || !remote[r.id]) {
       var hint = document.createElement('p'); hint.className = 'meta';
-      hint.textContent = DB && DB.session() ? 'Saving the family version first…' : 'Sign in on the Pantry page to add your own version.';
+      hint.textContent = DB.session() ? 'Saving the family version first…' : 'Sign in from ⚙️ Settings to add your own version.';
       box.appendChild(hint);
       return box;
     }
@@ -160,7 +158,7 @@
     PEOPLE.forEach(function (p) { var o = document.createElement('option'); o.value = p.name; o.textContent = p.name; who.appendChild(o); });
     var tweak = document.createElement('input'); tweak.type = 'text'; tweak.placeholder = 'The tweak (for example: extra chili)'; tweak.setAttribute('aria-label', 'The tweak');
     var add = document.createElement('button'); add.type = 'button'; add.textContent = '+ Add a version';
-    [who, tweak, add].forEach(function (el) { el.addEventListener('click', function (e) { e.stopPropagation(); }); });
+    [who, tweak, add].forEach(function (x) { x.addEventListener('click', function (e) { e.stopPropagation(); }); });
     add.addEventListener('click', function () {
       var text = tweak.value.trim();
       if (!text) { setSave('Write the tweak first.'); return; }
@@ -199,14 +197,16 @@
   }
 
   function share(r) {
-    if (!DB || !DB.session()) { setSave('Kept on this device. Sign in on the Pantry page to share with the family.'); return; }
+    if (!DB.session()) { setSave('Kept on this device. Sign in from ⚙️ Settings to share with the family.'); return; }
     setSave('Saving…');
     saveRemote(r).then(function () { setSave('Saved to the family database.'); render(); if (started.indexOf(r.id) !== -1) reopen(r.id); },
       function (e) { setSave('Not saved to the family database: ' + DB.explain(e) + ' This device keeps it.'); });
   }
   function loadRemote() {
-    if (!DB || !DB.session()) { setSave('Favourites and starts are kept on this device. Sign in on the Pantry page to share them.'); return; }
-    DB.select('wtc_recipes', 'select=id,name,favourite,wish,notes,dish,version_by&notes=like.' + encodeURIComponent('explore:') + '*').then(function (res) {
+    if (!DB.session()) { setSave('Favourites and starts are kept on this device. Sign in from ⚙️ Settings to share them.'); return; }
+    loadPeople().then(function () {
+      return DB.select('wtc_recipes', 'select=id,name,favourite,wish,notes,dish,version_by&notes=like.' + encodeURIComponent('explore:') + '*');
+    }).then(function (res) {
       (res.data || []).forEach(function (row) {
         var key = String(row.notes || '').split(' ')[0];
         if (key.indexOf('explore:') !== 0) return;
@@ -220,7 +220,7 @@
         if (row) { setIn(fav, r.id, !!row.favourite); setIn(started, r.id, !!row.wish); }
         else if (fav.indexOf(r.id) !== -1 || started.indexOf(r.id) !== -1) pushes.push(r);
       });
-      writeList(KEY_FAV, fav); writeList(KEY_START, started);
+      WTC.write(KEY.recipeFav, fav); WTC.write(KEY.recipeStart, started);
       render();
       return pushes.reduce(function (p, r) { return p.then(function () { return saveRemote(r); }); }, Promise.resolve());
     }).then(function () { setSave('Shared with the family database.'); },
@@ -230,7 +230,7 @@
   function toggle(list, key, id) {
     var at = list.indexOf(id);
     if (at === -1) list.push(id); else list.splice(at, 1);
-    writeList(key, list);
+    WTC.write(key, list);
   }
 
   function passes(r) {
@@ -248,7 +248,7 @@
     var strip = el('div', 'strip');
     list.forEach(function (x) { strip.appendChild(card(x.r, x.i, x.sum)); });
     d.appendChild(strip);
-    d.addEventListener('toggle', function () { shelfOpen[key] = d.open; WTCStore.write(KEY_SHELF, shelfOpen); });
+    d.addEventListener('toggle', function () { shelfOpen[key] = d.open; WTC.write(KEY_SHELF, shelfOpen); });
     book.appendChild(d);
   }
 
@@ -273,7 +273,7 @@
 
   function render() {
     var book = $('book'); book.textContent = ''; book.classList.remove('list');
-    var stock = inStock();
+    var stock = S.inStock(WTC.state.items);
     var all = recipes.map(function (r, i) {
       var sum = R.summary(r, stock), diff = R.difficulty(r, R.personalOf(trials, r.id));
       return { r: r, i: i, sum: sum, diff: diff };
@@ -309,7 +309,7 @@
     b.addEventListener('click', function () { setView(b.dataset.view); render(); });
   });
   function setView(v) {
-    view = v; WTCStore.write(KEY_VIEW, v);
+    view = v; WTC.write(KEY_VIEW, v);
     document.querySelectorAll('#tab-recipes .chip[data-view]').forEach(function (x) { x.classList.toggle('on', x.dataset.view === v); });
   }
 
@@ -327,33 +327,29 @@
     var d = f.closest('details'); if (d) d.open = true;
     f.classList.add('open'); f.scrollIntoView({ block: 'center', inline: 'center' });
   }
-  var pendingOpen = '';
-  WTC.openRecipe = function (id) {
-    WTC.showTab('recipes');
-    if (ready) { render(); openRecipe(id); } else pendingOpen = id;
-  };
-  var ready = false, remoteDone = false;
-  if (WTC.startHash.indexOf('recipes') === 0) { var hid = WTC.startHash.split(':')[1]; WTC.showTab('recipes'); pendingOpen = hid || '__none__'; }
-  document.querySelector('.tab[data-tab="recipes"]').addEventListener('click', function () {
-    items = WTC.state.items; if (ready) render();
-    if (ready && !remoteDone && DB && DB.session()) { remoteDone = true; loadRemote(); }
-  });
 
-  fetch('recipes_explore.json').then(function (res) { return res.json(); }).then(function (data) {
-    recipes = data.recipes || [];
-    items = (window.WTC && WTC.state && WTC.state.items) || [];
-    fav = readList(KEY_FAV);
-    started = readList(KEY_START);
-    trials = readList(KEY_TRIALS);
-    var sh = WTCStore.read(KEY_SHELF, {}); shelfOpen = sh && typeof sh === 'object' ? sh : {};
-    setView(WTCStore.read(KEY_VIEW, 'shelves') === 'list' ? 'list' : 'shelves');
-    ready = true;
+  // ---- start: the recipes load once; the family database is asked on the first visit after signing in ----
+  var ready = false, shared = false, pendingOpen = '';
+  function show() {
+    if (!ready) return;
     render();
-    if (pendingOpen && pendingOpen !== '__none__') openRecipe(pendingOpen);
+    if (pendingOpen) openRecipe(pendingOpen);
     pendingOpen = '';
-    if (DB && DB.session()) { remoteDone = true; loadRemote(); }
-  }).catch(function () {
+    if (!shared && DB.session()) { shared = true; loadRemote(); }
+  }
+  WTC.openRecipe = function (id) { pendingOpen = id; WTC.showTab('recipes'); };
+  WTC.on('tab:recipes', show);
+  if (WTC.startHash.indexOf('recipes') === 0) WTC.openRecipe(WTC.startHash.split(':')[1] || '');
+
+  WTC.loadJson('data/recipes.json').then(function (data) {
+    recipes = data.recipes || [];
+    var open = Store.read(KEY_SHELF, {}); shelfOpen = open && typeof open === 'object' ? open : {};
+    setView(Store.read(KEY_VIEW, 'shelves') === 'list' ? 'list' : 'shelves');
+    ready = true;
+    show();
+  }).catch(function (e) {
+    WTC.reportError('Recipes: ' + e.message);
     $('empty').hidden = false;
-    $('empty').textContent = 'Could not load the recipe list. Open this page from the nursery site.';
+    $('empty').textContent = 'Could not load the recipe list. Open this page from its web address, not as a file.';
   });
-})();
+})(window);
