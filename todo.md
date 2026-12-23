@@ -4,6 +4,7 @@ Open items only. What was built is in the version log (`js/content.js`); decisio
 
 ## Waiting on the owner: the app
 
+- [ ] **Shelves mockup:** look at it and answer the five questions in `convo/convo v1.2.md`. The build (`research/visual-inventory/build-plan.md`) starts after.
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard. (The family-only lock on the `wtc_` tables was applied 2026-12-22.)
 - [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
 - [ ] **Try the inventory loop on a phone** (0.10.0): Used, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.

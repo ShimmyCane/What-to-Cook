@@ -3,7 +3,8 @@
 Purpose: a family kitchen inventory. **Record** what is in stock, track its **decay** and **usage**, and **restock** it. Recipes, Prep and Week read the same stock.
 
 - Design: `schematic.md` (current state). To do: `todo.md`.
-- Decisions: `convo/convo v1.1.md` is the latest. Never compact or edit older ones; start a new version instead.
+- Research: `research/`. The next step, a visual home inventory, is designed in `research/visual-inventory/`; not built yet.
+- Decisions: `convo/convo v1.2.md` is the latest. Never compact or edit older ones; start a new version instead.
 - Folders named `02 Refs/` and `04 AI/` in older notes are in the `ShimmyCane/Index` repo, not here.
 - Database: Family project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`, live. Structure: `supabase/schema.sql`.
 
