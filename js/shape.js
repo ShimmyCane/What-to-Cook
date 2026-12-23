@@ -25,7 +25,7 @@
     ['lemon', 'lemon|lime', 'fresh'],
     ['carrot', 'carrot|parsnip', 'fresh'],
     ['lettuce', 'lettuce|spinach|kale|cabbage|salad|greens|chard|bok choy|broccoli|cauliflower|celery|asparagus|herb|cilantro|parsley|basil|fresh mint|mint leaf|mint leaves|dill|scallion|green onion|spring onion|leek', 'fresh'],
-    ['round', 'orange|onion|potato|tomato|peach|peaches|pear|avocado|garlic|ginger|mango|mangoes|kiwi|plum|nectarine|clementine|tangerine|mandarin|peppers|bell pepper|squash|pumpkin|zucchini|cucumber|eggplant|mushroom|melon|watermelon|grapefruit|beet|yam|radish|apricot|sweet potato|red onion', 'fresh'],
+    ['round', 'orange|onion|potato|tomato|peach|peaches|pear|avocado|garlic|ginger|mango|mangoes|kiwi|plum|nectarine|clementine|tangerine|mandarin|peppers|bell pepper|pineapple|squash|pumpkin|zucchini|cucumber|eggplant|mushroom|melon|watermelon|grapefruit|beet|yam|radish|apricot|sweet potato|red onion', 'fresh'],
     ['butter', 'butter|margarine'],
     ['cheese', 'cheese|cheddar|parmesan|mozzarella|brie|feta|gouda|provolone'],
 
@@ -33,21 +33,21 @@
     ['carton', 'milk|cream|half (?:and|&) half|broth|stock|creamer|juice|egg white|almond milk|oat milk|soy milk|half-and-half'],
     ['can', 'bean|chickpea|garbanzo|tuna|soup|corn|sweet corn|chili|sardine|anchov(?:y|ies)|soda|seltzer|sparkling water|beer|spray paint|cooking spray', 'veg'],
     ['can', 'coconut milk|coconut cream|tomato paste|tomato puree|pumpkin puree|condensed milk|evaporated milk|(?:diced|crushed|canned|peeled|whole) tomato(?:es)?|canned [a-z]+'],
-    ['bottle', 'oil|vinegar|sauce|ketchup|mustard|dressing|syrup|water|wine|extract|kombucha|lemonade|drink|shampoo|conditioner|rubbing alcohol|peroxide|mouthwash|glue|soy sauce|hot sauce|fish sauce|salad dressing|cider|juice drink|lemon juice|lime juice'],
+    ['bottle', 'oil|vinegar|sauce|ketchup|mustard|dressing|syrup|water|wine|extract|kombucha|lemonade|drink|shampoo|conditioner|rubbing alcohol|peroxide|mouthwash|glue|soy sauce|hot sauce|fish sauce|salad dressing|cider|juice drink|lemon juice|lime juice|marinade'],
     ['jar', 'jam|jelly|preserves|marmalade|honey|peanut butter|almond butter|cashew butter|nut butter|cookie butter|apple butter|nutella|mayo|mayonnaise|pickle|olive|caper|salsa|pesto|pasta sauce|tomato sauce|pizza sauce|alfredo(?: sauce)?|marinara(?: sauce)?|apple ?sauce|curry paste|miso|tahini|kimchi|sauerkraut|spice|cinnamon|cumin|paprika|oregano|turmeric|nutmeg|peppercorn|pepper|black pepper|white pepper|red pepper flakes|salt (?:and|&) pepper|garlic powder|onion powder|chil[il] powder|chil[il] flakes|cream of tartar|curry powder|dried (?:basil|thyme|oregano|parsley|dill|rosemary)|seasoning|yeast|bouillon'],
     ['tub', 'yogurt|yoghurt|ice cream|sorbet|gelato|sour cream|cream cheese|cottage cheese|ricotta|hummus|tofu|guacamole|dip|frosting|protein powder|whipped cream|whipped topping|frozen yogurt'],
     ['tub', 'berry|berries|strawberry|strawberries|blueberry|blueberries|raspberry|raspberries|blackberry|blackberries|cranberry|cranberries|cherry|cherries|grape', 'veg'],
     ['leftover', 'leftover|left over|cooked|homemade'],
 
     // bags, boxes, frozen and fresh packets
-    ['bag', 'rice|flour|sugar|coffee|coffee bean|coffee ground|lentil|oat|oatmeal|quinoa|couscous|salt|chip|pretzel|nut|almond|cashew|walnut|pecan|peanut|pistachio|raisin|noodle|egg noodle|rice noodle|shredded cheese|shredded [a-z]+ cheese|chocolate chip|marshmallow|crouton|granola|trail mix|bagel|bun|roll|muffin|croissant|jelly bean|dried [a-z]+|(?:chia|flax|sesame|sunflower|pumpkin) seed|bread flour|corn ?meal|corn ?starch|brown sugar|powdered sugar|cocoa powder|bread ?crumb|dog food|cat food|pet food'],
+    ['bag', 'rice|flour|sugar|coffee|coffee bean|coffee ground|lentil|oat|oatmeal|quinoa|couscous|salt|chip|pretzel|nut|almond|cashew|walnut|pecan|peanut|pistachio|raisin|noodle|egg noodle|rice noodle|shredded cheese|shredded [a-z]+ cheese|chocolate chip|marshmallow|crouton|granola|trail mix|bagel|bun|roll|muffin|croissant|jelly bean|dried [a-z]+|(?:chia|flax|sesame|sunflower|pumpkin) seed|topper|bread flour|corn ?meal|corn ?starch|brown sugar|powdered sugar|cocoa powder|bread ?crumb|dog food|cat food|pet food'],
     ['box', 'cereal|cracker|graham cracker|pasta|spaghetti|penne|macaroni|fettuccine|linguine|rigatoni|lasagn[ae]|lasagn[ae] sheet|mac(?:aroni)? ?(?:and|&|n) ?cheese|cookie|biscuit|bar|granola bar|tea|tea bag|baking soda|pancake mix|cake mix|mix|waffle|pizza|fish stick|fish finger|corn ?flake|popcorn|pop ?corn|trash bag|garbage bag|sandwich bag|freezer bag|storage bag|zip(?: |-)?lock bag|foil|plastic wrap|cling film|wax paper|parchment(?: paper)?|straw|napkin|band(?: |-)?aid|bandage|bar soap|soap bar|chocolate|chocolate egg|juice box|match|matches|crayon|marker|pencil|envelope|stamp|candy|snack|diaper|filter|pipe cleaner|nail|screw|bolt|dryer sheet|cotton (?:ball|swab)|q-tip|pie crust|puff pastry|mints|breath mint|cake|pie|donut|doughnut|pastry'],
     ['pouch', 'chicken|beef|pork|turkey|meat|meatball|burger|hamburger|patty|patties|sausage|bacon|ham|fish|salmon|shrimp|prawn|mince|steak|lamb|deli meat|pepperoni|salami|hot ?dog|ground (?:beef|turkey|pork|chicken|meat|lamb)|dumpling|potsticker|egg roll|spring roll|nugget|fries|tortilla|pita|naan|wrap|edamame|string cheese|cheese stick'],
     ['pouch', 'pea|snap pea', 'veg'],
 
     // paper, cleaning and bathroom
     ['roll', 'toilet paper|toilet roll|toilet tissue|bath tissue|tp', 'own'],
-    ['towel', 'paper towel|kitchen roll', 'own'],
+    ['towel', 'paper towel(?: towel)?|kitchen roll', 'own'],
     ['tissue', 'tissue|kleenex|facial tissue', 'own'],
     ['jug', 'laundry detergent|detergent|laundry soap|laundry|fabric softener|softener|bleach|antifreeze|washer fluid|windshield washer fluid', 'own-bottle'],
     ['pump', 'soap|dish soap|hand soap|dish ?washing liquid|dish liquid|sanitizer|lotion', 'own-bottle'],
@@ -211,6 +211,8 @@
         else if (/\b(canned|tinned|diced|crushed|peeled)\b/.test(everything)) shape = 'can';
       }
       if (box === 'bin') shape = 'bin';
+      // counted by the piece or the ear, it is fresh corn, not a tin
+      if (shape === 'can' && /^(piece|pieces|ear|ears|cob|cobs)$/.test(u)) shape = 'round';
       if (frozen && (rule.flag === 'fresh' || rule.flag === 'veg') && shape !== 'box') shape = 'pouch';
       if (shape === 'roll' && !/^rolls?$/.test(u) && (/^(pack|packs|package|packages|case)$/.test(u) ||
         /\bpacks?\b|\d+[ -]*(pk|ct)\b|\brolls\b/.test(everything.replace(/toilet rolls?/, '')))) shape = 'rollpack';
