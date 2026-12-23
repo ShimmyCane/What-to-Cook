@@ -1,4 +1,4 @@
-/* What to Cook — sync with the family database. The device copy is always written first; this file
+/* What to Make — sync with the family database. The device copy is always written first; this file
  * sends what is not on the server yet and pulls what is. Rows not sent yet always win over pulled ones. */
 (function (root) {
   'use strict';

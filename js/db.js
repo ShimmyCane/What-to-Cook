@@ -1,4 +1,4 @@
-/* What to Cook — a small client for the family database (Supabase REST and sign-in, no library).
+/* What to Make — a small client for the family database (Supabase REST and sign-in, no library).
  * Every call has a timeout. Sign-in keeps the session in local storage, inside try/catch. */
 (function (root) {
   'use strict';

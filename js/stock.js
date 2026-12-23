@@ -1,4 +1,4 @@
-/* What to Cook — stock maths: decay (shelf life), usage (how fast a food goes) and restocking.
+/* What to Make — stock maths: decay (shelf life), usage (how fast a food goes) and restocking.
  * Pure: no page, no storage, no network, so the tests run in Node (tests/stock.test.js).
  *
  * The record is two lists:

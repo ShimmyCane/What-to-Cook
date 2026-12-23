@@ -1,4 +1,4 @@
-/* What to Cook — recipe maths, shared by the recipe book, meal prep and ideas for the week.
+/* What to Make — recipe maths, shared by the recipe book, meal prep and ideas for the week.
  * Pure: no page, no network. Pantry items are plain objects with name, status and expiry. */
 (function (root) {
   'use strict';

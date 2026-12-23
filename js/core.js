@@ -1,4 +1,4 @@
-/* What to Cook — core: the shared state, storage, errors, the ledger, and the events that
+/* What to Make — core: the shared state, storage, errors, the ledger, and the events that
  * screens use to talk to each other. Loaded before every screen.
  * WTC.state arrays are never replaced, only refilled: modules keep references to them. */
 (function (root) {

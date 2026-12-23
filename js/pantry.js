@@ -1,4 +1,4 @@
-/* What to Cook — the Kitchen screen: stock cards, swipe check-ins, and logging what was used. */
+/* What to Make — the Kitchen screen: stock cards, swipe check-ins, and logging what was used. */
 (function (root) {
   'use strict';
   var WTC = root.WTC, S = root.WTCStock, U = root.WTCUtil, $ = WTC.$, el = U.el, button = U.button;

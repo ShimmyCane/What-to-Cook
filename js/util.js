@@ -1,4 +1,4 @@
-/* What to Cook — small shared helpers for every page: device storage, ids, the error log, elements. */
+/* What to Make — small shared helpers for every page: device storage, ids, the error log, elements. */
 (function (root) {
   'use strict';
 

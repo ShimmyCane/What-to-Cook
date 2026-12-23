@@ -1,4 +1,4 @@
-/* What to Cook — turn a plain transcript into draft pantry items.
+/* What to Make — turn a plain transcript into draft pantry items.
  * Rule-based and offline: no AI key, no network. Pure functions, so tests can run in Node.
  * The user always reviews the draft before anything is saved. */
 (function (root) {

@@ -1,9 +1,10 @@
-/* What to Cook — content: version log, to-do list and the page links shown in Settings.
+/* What to Make — content: version log, to-do list and the page links shown in Settings.
  * Data only. Add a page or a to-do here, not in the code. */
 (function (root) {
   'use strict';
   var VERSION = root.WTC_CONFIG.version;
   var VERSIONS = [
+    { v: '0.10.1', date: '2026-12-23', text: 'New name: What to Make. A preview of the coming shelves, with sample data, is under Pages.' },
     { v: '0.10.0', date: '2026-12-22', text: 'Inventory loop: record, use, decay, restock. Cards have a Used button (any amount), and a lower quantity in Details is logged as used, so the app learns how fast each food goes; "Eats per day" is now optional. A thin bar shows the shelf life left. New Restock tab: what is running out, a shared shopping list, Put away (bought things go through the Add check, then into stock), and what was used or tossed in 30 days. Check-ins are shared between devices. The use-soon rule is the same on every screen. Search answers "do we have it?": use-soon food is included, food that has gone is listed with the day it went, and lines not checked for a week say so. Family names come from the database. Sync: one refused row no longer blocks the rest, and an edit made during a sync is no longer missed.' },
     { v: '0.9.4', date: '2026-11-12', text: 'Dark mode: the header title, the filter toggles (All, Favourites, Select all and so on) and plain links no longer show dark text on a dark background.' },
     { v: '0.9.3', date: '2026-11-12', text: 'Recipe book is now a tab right after Kitchen (recipes.html redirects here). Prep and Week have solid side panels; Week shows dinners and breakfasts side by side on a wide screen. Kitchen shows an in-stock count. Scripts carry a version so a stale copy in the browser cannot mix with the new page.' },
@@ -32,6 +33,7 @@
   ];
   var PAGES = [
     { label: '🏠 Kitchen', tab: 'pantry' },
+    { label: '🗄️ Shelves preview (sample data)', href: 'shelves.html' },
     { label: '🧾 Food list (fridge days and places)', href: 'foods.html' },
     { label: '📖 Recipe book', tab: 'recipes' },
     { label: '🎙️ Add from a memo or list', tab: 'capture' },

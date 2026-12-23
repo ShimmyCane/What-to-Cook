@@ -1,4 +1,4 @@
-/* What to Cook — settings: members, the page links, version log, transcript archive, notes, to-do, and the family database sign-in. */
+/* What to Make — settings: members, the page links, version log, transcript archive, notes, to-do, and the family database sign-in. */
 (function (root) {
   'use strict';
   var WTC = root.WTC, DB = root.WTCDb, U = root.WTCUtil, $ = WTC.$, el = U.el, KEY = WTC.KEY, content = WTC.content;

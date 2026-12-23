@@ -1,4 +1,4 @@
-/* What to Cook — recipe book tab: shelves, flip cards, favourites, starts, versions and trials.
+/* What to Make — recipe book tab: shelves, flip cards, favourites, starts, versions and trials.
  * Lives in index.html as a tab. Recipe maths is in recipelib.js. */
 (function (root) {
   'use strict';
