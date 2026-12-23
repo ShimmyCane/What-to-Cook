@@ -1,4 +1,4 @@
-/* What to Cook — start-up. The screens live in their own files; this one starts them. */
+/* What to Make — start-up. The screens live in their own files; this one starts them. */
 (function (root) {
   'use strict';
   var WTC = root.WTC, DB = root.WTCDb;

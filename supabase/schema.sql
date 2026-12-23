@@ -1,5 +1,5 @@
 -- ============================================================================
--- What to Cook — the whole database, in one file. Family Supabase project, prefix wtc_.
+-- What to Make — the whole database, in one file. Family Supabase project, prefix wtc_.
 -- Already applied to the live project. It is kept to show the current structure, and to
 -- set up a new project: paste it whole into the SQL editor and press Run. Re-runnable,
 -- but "create table if not exists" does not change a table that is already there: a

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shelves mockup</title>
+<meta name="claude:search" content="A clickable mockup of a home inventory drawn as shelves: fridge, freezer, pantry, cabinets and closets filled with small bottles, jars, cans and rolls. Tap a thing to see how full it is, drag it to another shelf, or switch to a list. Invented sample data.">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<header class="top">
+  <h1>🏠 What to Make</h1>
+  <span class="pill">mockup · sample data</span>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a class="tab" data-tab="house" href="#house"><span>🏠</span><span>Shelves</span></a>
+  <a class="tab" data-tab="list" href="#list"><span>☰</span><span>List</span></a>
+  <span class="tab off"><span>🎙️</span><span>Add</span></span>
+  <span class="tab off"><span>🛒</span><span>Restock</span></span>
+  <span class="tab off"><span>🍳</span><span>Cook</span></span>
+</nav>
+<main id="view"></main>
+<button class="gear" type="button" aria-label="Settings">⚙️</button>
+<div id="overlay" hidden></div>
+<script src="sprites.js"></script>
+<script src="data.js"></script>
+<script src="mockup.js"></script>
+</body>
+</html>

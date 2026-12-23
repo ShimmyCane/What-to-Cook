@@ -1,10 +1,14 @@
-# What to Cook — Claude Code pointer
+# What to Make — Claude Code pointer
 
-Purpose: a family kitchen inventory. **Record** what is in stock, track its **decay** and **usage**, and **restock** it. Recipes, Prep and Week read the same stock.
+Called What to Cook until 2026-12-23. The repo, web address, `wtc_` tables, `WTC` and `wtc.` storage keys keep the old letters on purpose: changing them would break bookmarks and saved data.
+
+Purpose: a family home inventory, kitchen first. **Record** what is in stock, track its **decay** and **usage**, and **restock** it. Recipes, Prep and Week read the same stock.
 
 - Design: `schematic.md` (current state). To do: `todo.md`.
-- Decisions: `convo/convo v1.1.md` is the latest. Never compact or edit older ones; start a new version instead.
+- Research: `research/`. The next step, a visual home inventory, is designed in `research/visual-inventory/`; not built yet.
+- Decisions: `convo/convo v1.2.md` is the latest. Never compact or edit older ones; start a new version instead.
 - Folders named `02 Refs/` and `04 AI/` in older notes are in the `ShimmyCane/Index` repo, not here.
+- Notes between repos: table `mc_repo_notes` in the family database (`repo` = who should read it). At the start of a session, read open notes for `What-to-Cook`; reply and set `status`. Say who is writing. Nothing about a person.
 - Database: Family project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`, live. Structure: `supabase/schema.sql`.
 
 Rules:

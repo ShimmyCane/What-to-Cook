@@ -1,4 +1,4 @@
-# What to Cook — Schematic
+# What to Make — Schematic
 
 A family kitchen inventory: one record of what is in the house, and four things done with it.
 

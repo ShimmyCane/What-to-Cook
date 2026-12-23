@@ -1,4 +1,4 @@
-/* What to Cook — meal prep and ideas for the week. Both read the pantry on this device and the
+/* What to Make — meal prep and ideas for the week. Both read the pantry on this device and the
  * recipe file; neither writes to the pantry. Recipe maths lives in recipelib.js. */
 (function (root) {
   'use strict';

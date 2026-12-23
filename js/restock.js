@@ -1,4 +1,4 @@
-/* What to Cook — Restock: what is running out, the shopping list, and what was used or tossed.
+/* What to Make — Restock: what is running out, the shopping list, and what was used or tossed.
  * The suggestions and the report are worked out by stock.js; only the shopping list is saved. */
 (function (root) {
   'use strict';

@@ -1,9 +1,10 @@
-# What to Cook — To do
+# What to Make — To do
 
 Open items only. What was built is in the version log (`js/content.js`); decisions are in `convo/`. Notes are marked done only after the owner confirms.
 
 ## Waiting on the owner: the app
 
+- [x] Shelves mockup: looked at and answered (`convo/convo v1.2.md`). The build follows `research/visual-inventory/build-plan.md`.
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard. (The family-only lock on the `wtc_` tables was applied 2026-12-22.)
 - [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
 - [ ] **Try the inventory loop on a phone** (0.10.0): Used, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.

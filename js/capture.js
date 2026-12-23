@@ -1,4 +1,4 @@
-/* What to Cook — Add: paste or speak a list, or put shopping away; check the draft; save it.
+/* What to Make — Add: paste or speak a list, or put shopping away; check the draft; save it.
  * Every route ends in the same draft, and nothing is saved without its tick. */
 (function (root) {
   'use strict';

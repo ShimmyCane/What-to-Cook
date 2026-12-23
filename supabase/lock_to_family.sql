@@ -1,5 +1,5 @@
 -- ============================================================================
--- What to Cook — lock the kitchen tables to the family. Paste the whole file into
+-- What to Make — lock the kitchen tables to the family. Paste the whole file into
 -- the Family project's SQL editor and press Run. Re-runnable. Changes access rules only.
 -- Applied to the live project 2026-12-22 (migration wtc_lock_to_family, as alter policy).
 -- Before: any signed-in account could read and change every wtc_ table.
