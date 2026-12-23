@@ -338,11 +338,11 @@ test('move: different units, or one uncounted, are refused', () => {
 
 test('move: an empty line joins in any unit, and the other amount stands', () => {
   const full = item({ id: 'a', quantity: 2, unit: 'lb', full_quantity: 5, stored_location: 'pantry' });
-  const empty = item({ id: 'b', quantity: 0, unit: 'bag', keep_quantity: 2 });
+  const empty = item({ id: 'b', quantity: 0, unit: 'bag' });
   const onEmpty = apply([full, empty], move([full, empty], 'a', to('Fridge')))[1];
   assert.deepEqual([onEmpty.quantity, onEmpty.unit, onEmpty.full_quantity, onEmpty.keep_quantity], [2, 'lb', 5, null]);
   const onFull = apply([full, empty], move([full, empty], 'b', to('Pantry')))[0];
-  assert.deepEqual([onFull.quantity, onFull.unit, onFull.full_quantity, onFull.keep_quantity], [2, 'lb', 5, 2]);
+  assert.deepEqual([onFull.quantity, onFull.unit, onFull.full_quantity], [2, 'lb', 5]);
 });
 
 test('move: a hand-set rate keeps counting, and the total does not change', () => {
@@ -362,4 +362,79 @@ test('move: "running low" stays only if both lines were', () => {
   assert.equal(merged(line('a', 'running low'), line('b', '', 1, 'fridge')).notes, '');
   assert.equal(merged(line('a', 'running low'), line('b', 'running low', 1, 'fridge')).notes, 'running low');
   assert.equal(merged(line('a', '', 0), line('b', 'running low', 1, 'fridge')).notes, 'running low');
+});
+
+// ---- the number to keep, on Restock ----
+const want = (items) => S.restock(items, [], NOW).map((x) => [x.name, x.why, x.quantity, x.unit]);
+const roll = (quantity, o) => item(Object.assign({ name: 'Paper roll', kind: 'supply', unit: 'roll', quantity, keep_quantity: 12 }, o));
+
+test('restock: low against the number to keep, up to that number', () => {
+  assert.deepEqual(want([roll(4)]), [['Paper roll', 'running low', 8, 'roll']]);
+  assert.deepEqual(want([roll(5)]), []);
+  assert.deepEqual(want([roll(0)]), [['Paper roll', 'running low', 12, 'roll']]);       // counted as none, still on the shelf
+  assert.deepEqual(want([roll(0.5, { keep_quantity: 4 })])[0].slice(2), [4, 'roll']);   // whole things are bought
+  assert.deepEqual(want([roll(0.2, { keep_quantity: 1 })])[0].slice(2), [1, 'roll']);
+  assert.deepEqual(want([roll(0.3, { keep_quantity: 1 })]), []);
+  assert.deepEqual(want([roll(1.5, { unit: 'lb', keep_quantity: 6 })])[0].slice(2), [4.5, 'lb']);
+  assert.deepEqual(want([roll(1, { kind: 'tool' })]), []);
+});
+
+test('restock: agrees with the shelf about what is low or out', () => {
+  for (const [quantity, keep_quantity] of [[0, 6], [2, 6], [3, 6], [0.25, 1], [0.5, 1], [4, 12], [5, 12]]) {
+    const it = roll(quantity, { keep_quantity }), d = S.drawState(it, null, NOW);
+    assert.equal(want([it]).length === 1, d.low || d.out, `${quantity} of ${keep_quantity}`);
+  }
+});
+
+test('restock: the number to keep is met by all lines of the name and unit together, past dates aside', () => {
+  const two = (b) => [roll(2), roll(3, Object.assign({ id: 'y', keep_quantity: null }, b))];
+  assert.deepEqual(want(two()), []);                                                    // 5 of 12
+  assert.deepEqual(want(two({ quantity: 2 })), [['Paper roll', 'running low', 8, 'roll']]);
+  assert.deepEqual(want(two({ expires_on: day(-1) })), [['Paper roll', 'running low', 10, 'roll']]);
+  assert.deepEqual(want([roll(9, { expires_on: day(-1) })]), [['Paper roll', 'about out', 12, 'roll']]);
+  assert.deepEqual(want(two({ quantity: null })), []);                                  // not counted: no guess
+});
+
+test('restock: a number to keep holds after it ran out, was tossed or was finished long ago', () => {
+  for (const o of [{ status: 'used_up' }, { status: 'tossed' }, { status: 'eaten', updated_at: at(-200) }]) {
+    assert.deepEqual(want([roll(0, Object.assign({ updated_at: at(-1) }, o))]), [['Paper roll', 'ran out', 12, 'roll']]);
+  }
+  // Only the last line speaks: a number on a line long since replaced does not.
+  assert.deepEqual(want([roll(0, { status: 'used_up', updated_at: at(-200) }),
+    roll(0, { id: 'y', unit: 'pack', keep_quantity: null, status: 'tossed', updated_at: at(-100) })]), []);
+});
+
+test('restock: one entry per name, and the rate keeps its reason', () => {
+  const r = want([roll(3, { daily_rate: 1 })]);
+  assert.deepEqual(r, [['Paper roll', 'about 3 days left', 9, 'roll']]);
+  assert.equal(want([roll(1, { notes: 'running low' }), roll(0, { id: 'y', unit: 'pack', keep_quantity: 2 })]).length, 1);
+});
+
+test('move: Restock is the same before and after, with numbers to keep', () => {
+  const cases = [
+    [{ quantity: 1, keep_quantity: 6 }, { quantity: 1, keep_quantity: null }],
+    [{ quantity: 1, keep_quantity: 3 }, { quantity: 1, keep_quantity: 12 }],            // the larger stands
+    [{ quantity: 1, keep_quantity: null }, { quantity: 1, keep_quantity: 9 }],
+    [{ quantity: 0, keep_quantity: 6 }, { quantity: 2, keep_quantity: null }],
+    [{ quantity: 2, keep_quantity: null }, { quantity: 0, keep_quantity: 6 }],
+    [{ quantity: 2, keep_quantity: 6 }, { quantity: 0, unit: 'pack', keep_quantity: null }],
+    [{ quantity: 1, keep_quantity: 6 }, { quantity: 1, unit: 'rolls', keep_quantity: null }],
+    [{ quantity: 3, keep_quantity: 12, daily_rate: 1, counted_on: day(-1) }, { quantity: 1, keep_quantity: null }],
+    [{ quantity: 1, keep_quantity: null, notes: 'running low' }, { quantity: 2, keep_quantity: null, notes: 'running low' }]
+  ];
+  for (const [a, b] of cases) {
+    const items = [roll(0, a), roll(0, Object.assign({ id: 'y', stored_location: 'pantry' }, b))];
+    for (const [id, where] of [['y', 'Fridge'], ['x', 'Pantry']]) {
+      const r = move(items, id, to(where));
+      assert.equal(r.ok, true, JSON.stringify([a, b, id]));
+      const same = (list) => want(list).map((x) => [x[0], x[1], x[2], S.sameUnit(x[3], 'roll')]);
+      assert.deepEqual(same(apply(items, r)), same(items), JSON.stringify([a, b, id]));
+    }
+  }
+});
+
+test('move: an empty line with a number to keep does not join another unit', () => {
+  const items = [roll(3, { unit: 'pack', keep_quantity: null }), roll(0, { id: 'y', stored_location: 'pantry' })];
+  assert.equal(move(items, 'y', to('Fridge')).why, 'unit');
+  assert.equal(move(items, 'x', to('Pantry')).why, 'unit');
 });

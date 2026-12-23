@@ -172,6 +172,25 @@
     return last ? round1(Math.max(0, left - perDay * Math.max(0, daysBetween(last, now)))) : 0;
   }
 
+  // Where a name is short of its number to keep, per unit: [{ unit, total, past, quantity }]. quantity brings it
+  // back up to that number. Lines past their date do not count towards it. The number is the largest on the
+  // lines in stock; with none in stock, the one on the last line, however it ended.
+  function shortOfKeep(lines, last, now) {
+    var units = {};
+    (lines.length ? lines : [last]).forEach(function (it) { var u = oneUnit(it.unit); (units[u] = units[u] || []).push(it); });
+    return Object.keys(units).map(function (u) {
+      var here = units[u], unit = here[0].unit || '';
+      var keep = Math.max.apply(null, here.map(function (it) { return +it.keep_quantity || 0; }));
+      var stocked = inStock(here), good = stocked.filter(function (it) { return shelfState(it, now) !== 'past'; });
+      if (!keep || good.some(function (it) { return it.quantity == null; })) return null;      // not counted: do not guess
+      var total = round2(good.reduce(function (sum, it) { return sum + amountNow(it, now); }, 0));
+      // "Low" or "out" as the shelf says it (drawState).
+      if (total >= keep || total > (keep > 1 || isMeasure(unit) ? keep / 3 : 0.25) + 1e-9) return null;
+      return { unit: unit, total: total, past: stocked.length > good.length,
+        quantity: isMeasure(unit) ? round2(keep - total) : Math.ceil(keep - total - 1e-9) };
+    }).filter(Boolean);
+  }
+
   // Food and supplies to buy again, most urgent first: { name, unit, quantity, why, days }.
   function restock(items, checks, now) {
     now = now || today();
@@ -181,15 +200,16 @@
 
     Object.keys(groups).forEach(function (k) {
       var all = groups[k], lines = inStock(all), why = null, days = null;
-      var last = lines[0] || all.slice().sort(function (a, b) { return String(b.updated_at || '') < String(a.updated_at || '') ? -1 : 1; })[0];
+      // A hand-set rate speaks for the name, whichever of its lines carries it.
+      var last = lines.filter(function (it) { return it.daily_rate; })[0] || lines[0] ||
+        all.slice().sort(function (a, b) { return String(b.updated_at || '') < String(a.updated_at || '') ? -1 : 1; })[0];
       var rate = rateOf(last, usage);
       if (!lines.length) {
-        if (last.status === 'tossed') return;                    // thrown away: buying it again is a choice, not a habit
         var at = parseDay(ended[last.id] || last.updated_at);
-        if (!at || daysBetween(at, now) > RULES.windowDays) return;   // finished long ago
-        why = 'ran out'; days = -1;
+        // Thrown away, or finished long ago: buying it again is a choice, not a habit (a number to keep still counts).
+        if (last.status !== 'tossed' && at && daysBetween(at, now) <= RULES.windowDays) { why = 'ran out'; days = -1; }
       } else if (rate) {
-        var same = lines.filter(function (it) { return norm(it.unit) === norm(last.unit) && it.quantity != null && shelfState(it, now) !== 'past'; });
+        var same = lines.filter(function (it) { return sameUnit(it.unit, last.unit) && it.quantity != null && shelfState(it, now) !== 'past'; });
         var left = pooled(same, rate.perDay, now);
         // Another line in a different unit, or without a count, may still cover it: do not guess.
         if (lines.every(function (it) { return same.indexOf(it) !== -1 || shelfState(it, now) === 'past'; })) {
@@ -198,9 +218,21 @@
         }
       }
       if (!why && lines.length && lines.every(function (it) { return it.quantity === 0 || lowNote(it); })) { why = 'running low'; days = 0; }
+      // One entry per name. A shortage against the number to keep sets the amount, and the reason if there is none yet.
+      var shorts = shortOfKeep(lines, last, now);
+      var short = shorts.filter(function (x) { return sameUnit(x.unit, last.unit); })[0] ||
+        shorts.sort(function (a, b) { return a.total - b.total || a.unit.localeCompare(b.unit); })[0];
+      if (!why && short) {
+        why = short.total ? 'running low' : short.past ? 'about out' : 'ran out';
+        days = why === 'ran out' ? -1 : 0;
+      }
       if (!why) return;
-      out.push({ name: last.name, unit: last.unit || '', why: why, days: days, category: last.category || '',
-        quantity: rate ? Math.max(1, Math.ceil(rate.perDay * RULES.coverDays - 1e-9)) : last.quantity > 0 ? +last.quantity : null });
+      // What there was last time: all the lines in that unit, so that putting two together changes nothing.
+      var had = !lines.length ? +last.quantity : round2(lines.reduce(function (sum, it) {
+        return sum + (sameUnit(it.unit, last.unit) ? +it.quantity || 0 : 0);
+      }, 0));
+      out.push({ name: last.name, unit: (short || last).unit || '', why: why, days: days, category: last.category || '',
+        quantity: short ? short.quantity : rate ? Math.max(1, Math.ceil(rate.perDay * RULES.coverDays - 1e-9)) : had > 0 ? had : null });
     });
     return out.sort(function (a, b) { return a.days - b.days || a.name.localeCompare(b.name); });
   }
@@ -329,13 +361,11 @@
       GUESS_NOTE.test(it.notes || '') && addDays(from, +it.fridge_days) === it.expires_on);
   }
   // "bag" and "bags" are one unit; nothing is ever converted.
-  function sameUnit(a, b) {
-    function one(u) {
-      u = norm(u).replace(/\.$/, '');
-      return u === 'loaves' ? 'loaf' : u.replace(/(ch|sh|x|ss)es$/, '$1').replace(/([^s])s$/, '$1');
-    }
-    return one(a) === one(b);
+  function oneUnit(u) {
+    u = norm(u).replace(/\.$/, '');
+    return u === 'loaves' ? 'loaf' : u.replace(/(ch|sh|x|ss)es$/, '$1').replace(/([^s])s$/, '$1');
   }
+  function sameUnit(a, b) { return oneUnit(a) === oneUnit(b); }
   var BLANK = { storage_id: null, shelf: 0, position: 0, stored_location: '', status: 'in_stock', quantity: null, unit: '',
     expires_on: null, notes: '', counted_on: null, daily_rate: null, full_quantity: null, keep_quantity: null,
     shape: '', size_label: '', category: '', fav: false };
@@ -358,7 +388,8 @@
    *             'unit'  both are counted, in different units. The database allows one line per name, date and
    *                     place, and nothing is converted: recount one in the other's unit, then move.
    *             'count' one is counted and the other is not, so the total is unknown: count it first.
-   * A line with none left joins in whatever its unit: the other line's amount and unit stand.
+   * A line with none left joins in whatever its unit (the other line's amount and unit stand), unless it has a
+   * number to keep, which would be lost: 'unit'. Of two numbers to keep, the larger stands.
    * Into a freezer, a date guessed from fridge_days is dropped; a typed date stays. */
   function moveLine(it, to, items, places, now) {
     now = now || today();
@@ -384,7 +415,9 @@
       if ((a == null) !== (b == null)) return refuse('count');
       if (a != null && !sameUnit(it.unit, target.unit)) return refuse('unit');
     }
-    var sum = {}, otherUnit = a === 0 && b !== 0 && !sameUnit(it.unit, target.unit);
+    var units = sameUnit(it.unit, target.unit);
+    if (!units && ((a === 0 && target.keep_quantity > 0) || (b === 0 && it.keep_quantity > 0))) return refuse('unit');
+    var sum = {}, otherUnit = a === 0 && b !== 0 && !units;
     if (b !== 0) {
       if (a === 0) {
         sum.quantity = b;
@@ -404,9 +437,12 @@
       if (lowNote(target) && !lowNote(it)) sum.notes = target.notes.replace(/running low(\s*\(from:[^)]*\))?/ig, '').trim();
       if (a === 0 && lowNote(it) && !lowNote(target)) sum.notes = ((target.notes || '') + ' running low').trim();
     }
-    ['full_quantity', 'keep_quantity', 'shape', 'size_label', 'category', 'fav'].forEach(function (k) {
+    (units ? ['shape', 'category', 'fav', 'full_quantity', 'size_label'] : ['shape', 'category', 'fav']).forEach(function (k) {
       if (!target[k] && it[k]) sum[k] = it[k];
     });
+    if (units && it.keep_quantity != null && (target.keep_quantity == null || +it.keep_quantity > +target.keep_quantity)) {
+      sum.keep_quantity = it.keep_quantity;
+    }
     if (otherUnit) {      // what was said in the old unit no longer fits
       ['full_quantity', 'keep_quantity', 'daily_rate'].forEach(function (k) { sum[k] = it[k] || null; });
       sum.size_label = it.size_label || '';
