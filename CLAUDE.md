@@ -15,7 +15,7 @@ Rules:
 - This repo is public. Pantry, recipes, photos, transcripts and calories stay in Supabase or on the device, never here: no family names, no kitchen contents. Calories are health data. Read them from the database.
 - A new table is readable only by the family: policy on `public.family_role() is not null`, never `using (true)`.
 - No secret keys in browser code. The publishable key only.
-- Database SQL is pasted by hand. Do not run `apply_migration` unless the owner asks. Make the same change in `supabase/schema.sql`.
+- Database changes: the owner gave standing permission on 2026-12-23. Change this app's `wtc_*` tables and data through the connector without asking, and say what changed. Ask first before deleting anything or doing what cannot be undone, and before touching another app's tables. Make the same change in `supabase/schema.sql`.
 - `js/stock.js` and `js/parse.js` are pure: no page, no storage, no network. Stock rules go in `stock.js`, with a test.
 - Every change to an amount goes through the ledger (`WTC.log` in `js/core.js`, or a `wtc_checkins` row from SQL). Usage is learned from it.
 - New version: change it in `js/config.js`, the `?v=` links in `index.html` and `foods.html`, and add a line to `js/content.js`. A test checks this.
