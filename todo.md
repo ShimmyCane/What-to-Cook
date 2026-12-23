@@ -5,6 +5,7 @@ Open items only. What was built is in the version log (`js/content.js`); decisio
 ## Waiting on the owner: the app
 
 - [x] Shelves mockup: looked at and answered (`convo/convo v1.2.md`). The build follows `research/visual-inventory/build-plan.md`.
+- [ ] **Shelves database change and unit tidy-up:** say yes and Claude applies `supabase/shelves.sql`, then `supabase/tidy_units.sql`. Needed before the shelves are published.
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard. (The family-only lock on the `wtc_` tables was applied 2026-12-22.)
 - [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
 - [ ] **Try the inventory loop on a phone** (0.10.0): Used, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.
