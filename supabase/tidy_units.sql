@@ -27,7 +27,7 @@ with line as (
     select s.id, btrim(w.part) as part, w.n,
            case
                when btrim(w.part) ~* '^(about )?[0-9.]+ ?(fl oz|oz|lb|kg|g|ml|l|count|ct)$' then 'size'
-               when btrim(w.part) ~* '^([0-9]+-pack|costco size|small|medium|large|[0-9]+ packs? each)$' then 'size'
+               when btrim(w.part) ~* '^([0-9]+-pack|[a-z]+ size|small|medium|large|[0-9]+ packs? each)$' then 'size'
                when btrim(w.part) ~* '^((about )?(half|[0-9]+/[0-9]+) (left|full))$' and s.quantity < 1 then 'gone'
                when btrim(w.part) ~* '^count not said$' and s.quantity is null then 'gone'
                else 'note'

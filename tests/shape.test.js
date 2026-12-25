@@ -95,7 +95,7 @@ test('missing or odd input does not throw', () => {
 });
 
 test('words that once drew the wrong thing', () => {
-  [['Paper towel towels', '', 'towel'], ['Chicken marinade', 'bottle', 'bottle'], ['Garlic marinade', 'oz', 'bottle'],
+  [['Paper towel towel refill', '', 'towel'], ['Chicken marinade', 'bottle', 'bottle'], ['Garlic marinade', 'oz', 'bottle'],
     ['Salad topper', 'oz', 'bag'], ['Corn', 'piece', 'round'], ['Corn', 'can', 'can'], ['Pineapple', 'whole', 'round']].forEach(([name, unit, shape]) => {
     assert.equal(require('../js/shape.js').guess({ name, unit }).shape, shape, name + ' [' + unit + ']');
   });

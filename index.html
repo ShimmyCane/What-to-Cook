@@ -5,6 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What to Make</title>
 <link rel="stylesheet" href="style.css?v=0.10.1">
+<link rel="stylesheet" href="shelves.css?v=0.10.1">
+<style>
+  /* Old iPads and iPhones: margins, never flex gap. */
+  .tabs { gap: 0; max-width: 780px; margin: 0 auto; }
+  .tabs > .tab { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 4px 2px; }
+  .tabs > .tab + .tab { margin-left: 6px; }
+  .tab > span + span { margin-left: 5px; }
+  @media (max-width: 559px) {
+    .tabs > .tab { flex-direction: column; font-size: 12px; line-height: 1.25; min-height: 56px; }
+    .tab > span + span { margin-left: 0; }
+  }
+  .subtabs { display: flex; margin: 0 0 10px; }
+  .subtabs > button { -webkit-flex: 1; flex: 1; min-width: 0; padding: 4px; box-shadow: none; }
+  .subtabs > button + button { margin-left: 8px; }
+  .subtabs > button.on { background: var(--mint); }
+  .who { margin: 22px 0 0; padding-right: 80px; }
+  .who select { max-width: 240px; }
+
+  /* Shelves: what shelves.css leaves to the page */
+  .sh-search input { -webkit-appearance: none; }
+  button.sh-sum { min-height: 48px; padding: 0 2px; background: none; border: 0; box-shadow: none; }
+  button.sh-sum .sh-tag { font-size: 13px; padding: 7px 10px; }
+  .sh-none { font-weight: 500; }
+  #shGone button { min-width: 48px; min-height: 48px; }
+  .sh-mmore { align-self: flex-end; margin: 0 0 4px 3px; font-size: 11px; font-weight: 700; }
+  .sh-head-tools { display: flex; }
+  button.sh-icon { -webkit-flex: 0 0 48px; flex: 0 0 48px; width: 48px; padding: 0; }
+  .sh-finding { display: flex; align-items: center; margin: 0 0 10px; font-weight: 700; }
+  .sh-finding > span { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .sh-pair > div { margin-bottom: 2px; }
+  .sh-sheet input, .sh-sheet select, .sh-sheet textarea { font-size: 16px; }   /* smaller and iOS zooms in */
+  .sh-sheet input.sh-num { width: 92px; margin: 0 6px; padding: 8px 4px; text-align: center; font-size: 20px; font-weight: 700; }
+  .sh-pair > div > input.sh-num { width: 120px; margin: 0; }
+  .sh-words > button { padding: 4px 8px; font-size: 14px; }
+  .sh-inline { display: flex; align-items: flex-end; margin-top: 14px; }
+  .sh-inline > label { width: 130px; font-weight: 700; font-size: 13px; }
+  .sh-inline > input { width: 110px; }
+  .sh-inline > button { -webkit-flex: 1; flex: 1; min-width: 0; margin-left: 10px; }
+  .sh-sheet .life { margin-top: 10px; }
+  .sh-askbox { margin-top: 12px; padding: 10px 12px 2px; background: var(--surface); color: var(--surface-ink); border: 3px solid var(--surface-ink); border-left: 12px solid var(--coral); border-radius: 16px; }
+  .sh-askbox p { margin: 0; }
+  .sh-askbox .sh-actions { margin-top: 6px; }
+  .sh-form label { margin-top: 10px; font-weight: 700; font-size: 13px; }
+  .sh-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-gap: 0 10px; align-items: end; margin-top: 8px; }
+  .sh-two input, .sh-two select { min-width: 0; }
+  button.sh-wide-button { width: 100%; margin-top: 12px; }
+  .sh-error { margin: 10px 0 0; padding: 8px 12px; font-weight: 700; background: #ffe1dc; color: var(--surface-ink); border-radius: 12px; }
+  .sh-error:empty, .sh-note:empty { display: none; }
+  .sh-note { margin-top: 10px; font-weight: 700; }
+  .sh-note p { margin: 0 0 8px; }
+  .sh-shelfedit { display: flex; margin-bottom: 8px; }
+  .sh-shelfedit > input { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .sh-shelfedit > button { margin-left: 8px; }
+  .sh-remove { margin-top: 18px; padding-top: 4px; border-top: 3px dashed var(--ink); }
+  button.sh-line { display: flex; align-items: center; width: 100%; margin: 0 0 10px; text-align: left; }
+  .sh-line-pic { display: flex; -webkit-flex: 0 0 48px; flex: 0 0 48px; justify-content: center; margin-right: 8px; }
+  .sh-line .meta { display: block; font-weight: 500; }
+  .sh-line > .sh-tag { margin-left: 6px; }
+</style>
 </head>
 <body>
 <header class="top">
@@ -13,40 +72,34 @@
 </header>
 
 <nav class="tabs" aria-label="Sections">
-  <button class="tab on" data-tab="pantry" type="button">🏠 Kitchen</button>
-  <button class="tab" data-tab="recipes" type="button">📖 Recipes</button>
-  <button class="tab" data-tab="capture" type="button">🎙️ Add</button>
-  <button class="tab" data-tab="restock" type="button">🛒 Restock</button>
-  <button class="tab" data-tab="prep" type="button">🍱 Prep</button>
-  <button class="tab" data-tab="week" type="button">💡 Week</button>
+  <button class="tab on" data-tab="shelves" type="button"><span aria-hidden="true">🏠</span><span>Shelves</span></button>
+  <button class="tab" data-tab="list" type="button"><span aria-hidden="true">☰</span><span>List</span></button>
+  <button class="tab" data-tab="capture" type="button"><span aria-hidden="true">🎙️</span><span>Add</span></button>
+  <button class="tab" data-tab="restock" type="button"><span aria-hidden="true">🛒</span><span>Restock</span></button>
+  <button class="tab" data-tab="cook" type="button"><span aria-hidden="true">🍳</span><span>Cook</span></button>
 </nav>
 
 <main>
-  <section id="tab-pantry" class="view">
-    <div class="row wrap">
-      <label class="grow">Who is checking?
-        <select id="member"></select>
-      </label>
-      <label class="grow">Search
-        <input type="text" id="kitchenSearch" placeholder="e.g. soy, tea, wok">
-      </label>
+  <nav id="cookNav" class="subtabs" aria-label="Cook" hidden>
+    <button class="subtab on" data-tab="recipes" type="button">📖 Recipes</button>
+    <button class="subtab" data-tab="prep" type="button">🍱 Prep</button>
+    <button class="subtab" data-tab="week" type="button">💡 Week</button>
+  </nav>
+
+  <section id="tab-shelves" class="view">
+    <div id="shHome">
+      <label class="sh-search"><span aria-hidden="true">🔎</span><input id="shSearch" type="search" placeholder="Do we have…?" aria-label="Do we have it?" autocomplete="off"></label>
+      <p id="shSummary" class="sh-summary"></p>
+      <div id="shHouse" class="sh-house"></div>
+      <ul id="shGone" class="slots"></ul>
+      <p id="whoRow" class="who" hidden><label>Who is checking? <select id="member"></select></label></p>
     </div>
-    <p id="kitchenTotal" class="hint"></p>
-    <p class="hint"><strong>Used</strong> logs an amount; that is how the app learns how fast a food goes. Swipe left: finished or tossed. Swipe right: remain. Tap: ⭐ favourite.</p>
+    <div id="shPlace" hidden></div>
+    <div id="shCheck" hidden></div>
+  </section>
 
-    <section class="panel" data-panel="cleanup" id="cleanupPanel">
-      <button class="panelHead" type="button" aria-expanded="true"><span>🧹</span><span class="grow">Use soon (<span id="cleanCount">0</span>)</span><span class="mark">▾</span></button>
-      <div class="panelBody">
-        <p class="hint">About to expire, or past the date. Use these first.</p>
-        <ul id="cleanup" class="cards"></ul>
-        <p id="cleanEmpty" class="empty" hidden>Nothing needs using up today. 🎉</p>
-        <p id="cleanHint" class="hint" hidden></p>
-      </div>
-    </section>
-
-    <div id="groups" aria-live="polite"></div>
-    <p id="groupsEmpty" class="empty" hidden>Nothing in stock here. Use 🎙️ Add.</p>
-    <ul id="gone" class="slots"></ul>
+  <section id="tab-list" class="view" hidden>
+    <div id="listRoot"><p class="empty">The table of everything is on its way. For now, open a place on 🏠 Shelves, or search there.</p></div>
   </section>
 
   <section id="tab-recipes" class="view" hidden>
@@ -167,6 +220,8 @@
   </section>
 </main>
 
+<div id="shOverlay" class="sh-overlay" hidden></div>
+
 <button id="gear" class="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
 <aside id="drawer" class="drawer" hidden>
   <h2>⚙️ Settings</h2>
@@ -200,11 +255,20 @@
     </div>
   </section>
 
+  <section class="panel" data-panel="clashes" data-open="false">
+    <button class="panelHead" type="button" aria-expanded="false"><span>🔁</span><span class="grow">Changes that crossed (<span id="clashCount">0</span>)</span><span class="mark">▸</span></button>
+    <div class="panelBody">
+      <p class="hint">When a line was changed on this device and somewhere else too, the later change is kept. What the other one said is listed here (this device, the last 100).</p>
+      <ul id="clashList" class="plain"></ul>
+      <button id="clashClear" type="button">Clear this list</button>
+    </div>
+  </section>
+
   <section class="panel" data-panel="guess" data-open="false">
     <button class="panelHead" type="button" aria-expanded="false"><span>🔮</span><span class="grow">How the guess works</span><span class="mark">▸</span></button>
     <div class="panelBody">
-      <p class="hint">Every time you tap <strong>Used</strong>, finish something, or lower a quantity, the amount is logged. The rate is the total used in the last 60 days, divided by the days the food was in the kitchen. Only the same food in the same unit is added together.</p>
-      <p class="hint">For things nobody will tap for (eggs, milk), type <strong>Eats per day</strong> in Details. It replaces the learned rate and counts down by itself: 60 counted a week ago, 5 a day, so about 25 (42%) left. Then correct it: <strong>ate more</strong> raises the rate 25%, <strong>ate less</strong> lowers it 20%, <strong>about right</strong> keeps it.</p>
+      <p class="hint">Every time you tap <strong>Used some</strong> or <strong>Used up</strong>, or set an amount lower, the amount is logged. The rate is the total used in the last 60 days, divided by the days the food was in the kitchen. Only the same food in the same unit is added together.</p>
+      <p class="hint">For things nobody will tap for (eggs, milk), tap the thing, open <strong>Details</strong> and type <strong>Eats per day</strong>. It replaces the learned rate and counts down by itself: 60 counted a week ago, 5 a day, so about 25 (42%) left. Then correct it: <strong>ate more</strong> raises the rate 25%, <strong>ate less</strong> lowers it 20%, <strong>about right</strong> keeps it.</p>
       <p class="hint">Restock suggests a food when it was finished, is marked “running low”, or has a week or less left, and suggests enough for two weeks. Food past its date does not count as stock.</p>
     </div>
   </section>
@@ -266,10 +330,16 @@
 <script src="js/stock.js?v=0.10.1"></script>
 <script src="js/parse.js?v=0.10.1"></script>
 <script src="js/recipelib.js?v=0.10.1"></script>
+<script src="js/merge.js?v=0.10.1"></script>
+<script src="js/sprites.js?v=0.10.1"></script>
+<script src="js/shape.js?v=0.10.1"></script>
 <script src="js/core.js?v=0.10.1"></script>
 <script src="js/content.js?v=0.10.1"></script>
 <script src="js/sync.js?v=0.10.1"></script>
 <script src="js/pantry.js?v=0.10.1"></script>
+<script src="js/shelves.js?v=0.10.1"></script>
+<script src="js/arrange.js?v=0.10.1"></script>
+<script src="js/list.js?v=0.10.1"></script>
 <script src="js/capture.js?v=0.10.1"></script>
 <script src="js/restock.js?v=0.10.1"></script>
 <script src="js/recipes.js?v=0.10.1"></script>

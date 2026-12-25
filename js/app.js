@@ -12,10 +12,12 @@
   WTC.emit('pantry');
   WTC.renderErrors();
   WTC.sync.setStatus();
-  if (DB.session()) {
-    WTC.sync.start().catch(function (e) {
-      WTC.sync.setStatus('offline, this device');
-      WTC.reportError(DB.explain(e));
-    });
+  function offline(e) {
+    WTC.sync.setStatus('offline, this device');
+    WTC.reportError(DB.explain(e));
   }
+  if (DB.session()) WTC.sync.start().catch(offline);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) WTC.sync.refresh().catch(offline);
+  });
 })(window);

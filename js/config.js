@@ -5,6 +5,6 @@ window.WTC_CONFIG = {
   url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
   publishableKey: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo',
   // Counted by ⚙️ → Check database.
-  tables: ['wtc_items', 'wtc_checkins', 'wtc_shopping', 'wtc_foods', 'wtc_transcripts', 'wtc_notes', 'wtc_photos',
+  tables: ['wtc_items', 'wtc_storage', 'wtc_checkins', 'wtc_shopping', 'wtc_foods', 'wtc_transcripts', 'wtc_notes', 'wtc_photos',
     'wtc_recipes', 'wtc_recipe_ingredients', 'wtc_recipe_trials', 'wtc_taste_votes', 'wtc_plan', 'wtc_food_log', 'wtc_journal_entries']
 };

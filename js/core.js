@@ -7,7 +7,8 @@
   var KEY = {
     items: 'wtc.items', checks: 'wtc.checkins', transcripts: 'wtc.transcripts', shopping: 'wtc.shopping',
     members: 'wtc.members', notes: 'wtc.notes', errors: 'wtc.showErrors', foods: 'wtc.foods',
-    recipeFav: 'wtc.recipeFav', recipeStart: 'wtc.recipeStart', recipeTrials: 'wtc.recipeTrials'
+    recipeFav: 'wtc.recipeFav', recipeStart: 'wtc.recipeStart', recipeTrials: 'wtc.recipeTrials',
+    storage: 'wtc.storage', member: 'wtc.member', clashes: 'wtc.clashes'
   };
   function $(id) { return document.getElementById(id); }
   function nowIso() { return new Date().toISOString(); }
@@ -29,16 +30,27 @@
   if (!state.members.length) state.members.push('Me');
   // Rows saved before sync existed are not on the server yet.
   state.items.forEach(function (it) { if (it.synced === undefined) { it.synced = false; it.dirty = true; } });
+  // Places. A device that has never saved any starts with the same rows as the database (same ids); they are
+  // not "unsent", so the database's copies replace them at the first sign-in.
+  var savedPlaces = Store.read(KEY.storage, null, reportError);
+  state.storage = Array.isArray(savedPlaces) ? savedPlaces : S.STARTING_PLACES.map(function (p) {
+    return { id: p.id, name: p.name, type: p.type, shelves: p.shelves.slice(), sort: p.sort, synced: false, dirty: false };
+  });
 
   function refill(list, rows) { list.length = 0; rows.forEach(function (r) { list.push(r); }); }
-  function saveLocal() { ['items', 'checks', 'transcripts', 'shopping', 'notes'].forEach(function (k) { write(KEY[k], state[k]); }); }
+  function saveLocal() { ['items', 'checks', 'transcripts', 'shopping', 'notes', 'storage'].forEach(function (k) { write(KEY[k], state[k]); }); }
   function persist() { saveLocal(); if (WTC.sync) WTC.sync.queue(); }
   function touch(row) { row.updated_at = nowIso(); row.dirty = true; }
   function find(id) { return state.items.find(function (it) { return it.id === id; }); }
+  // The places to show, in order. One removed here but not yet on the server is kept in state, not shown.
+  function places() {
+    return state.storage.filter(function (p) { return !p.removed; })
+      .sort(function (a, b) { return (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name)); });
+  }
 
   // ---- the ledger: every use, toss and check goes through here ----
   function log(item, action, amount, why) {
-    var member = $('member').value || state.members[0];
+    var member = ($('member') && $('member').value) || state.members[0];
     state.checks.push({ id: U.newUuid(), item_id: item.id, action: action, quantity_used: amount == null ? null : S.round2(amount),
       note: 'by ' + member + (why ? ' (' + why + ')' : ''), at: nowIso(), synced: false });
   }
@@ -58,13 +70,23 @@
   function emit(name) { (listeners[name] || []).forEach(function (fn) { fn(); }); }
 
   // ---- tabs: a screen draws itself when its 'tab:<name>' event fires ----
+  // Recipes, Prep and Week live inside Cook. 'pantry' and 'kitchen' are the old names of Shelves.
+  var COOK = ['recipes', 'prep', 'week'], ALIAS = { pantry: 'shelves', kitchen: 'shelves' };
+  var cookLast = 'recipes';
   function showTab(name) {
-    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+    name = ALIAS[name] || name;
+    if (name === 'cook') name = cookLast;
+    var cooking = COOK.indexOf(name) !== -1;
+    if (cooking) cookLast = name;
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === (cooking ? 'cook' : name)); });
+    document.querySelectorAll('.subtab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+    $('cookNav').hidden = !cooking;
     document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.id !== 'tab-' + name; });
+    WTC.currentTab = name;
     emit('tab:' + name);
   }
-  function isShown(name) { return !$('tab-' + name).hidden; }
-  document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
+  function isShown(name) { return !$('tab-' + (ALIAS[name] || name)).hidden; }
+  document.querySelectorAll('.tab, .subtab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
 
   // ---- the page shell: the settings drawer and the folding panels ----
   function setDrawer(open) { $('drawer').hidden = !open; $('gear').setAttribute('aria-expanded', String(open)); }
@@ -89,6 +111,7 @@
 
   var WTC = root.WTC = Object.assign(root.WTC || {}, {
     KEY: KEY, $: $, state: state, refill: refill, saveLocal: saveLocal, persist: persist, touch: touch, find: find, log: log,
+    places: places, currentTab: 'shelves',
     write: write, nowIso: nowIso, todayIso: todayIso, reportError: reportError, renderErrors: errorLog.redraw,
     loadJson: loadJson, on: on, emit: emit, showTab: showTab, isShown: isShown, setDrawer: setDrawer, setPanel: setPanel,
     startHash: (location.hash || '').replace('#', '')   // #recipes or #recipes:<id> opens the recipe book
