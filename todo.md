@@ -6,7 +6,8 @@ Open items only. What was built is in the version log (`js/content.js`); decisio
 
 - [x] Shelves mockup: looked at and answered (`convo/convo v1.2.md`). The build follows `research/visual-inventory/build-plan.md`.
 - [x] Shelves database change applied 2026-12-23 (`supabase/shelves.sql`); a copy from before is in schema `wtc_backup`.
-- [ ] Unit tidy-up (`supabase/tidy_units.sql`): still to run, now that the shelves are built (0.11.0).
+- [x] Unit tidy-up (`supabase/tidy_units.sql`) run when 0.11.0 was published; a copy from before is in schema `wtc_backup`.
+- [ ] Try 0.11.0 on the oldest iPad; reload any device that still had the old page open.
 - [ ] **Try Shelves on the old iPad and iPhone** (0.11.0): open a place, tap a thing, drag one in Arrange, type a few rows in List. It was checked only in a new browser.
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard. (The family-only lock on the `wtc_` tables was applied 2026-12-22.)
 - [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
