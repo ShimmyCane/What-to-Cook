@@ -63,6 +63,10 @@
   .sh-line-pic { display: flex; -webkit-flex: 0 0 48px; flex: 0 0 48px; justify-content: center; margin-right: 8px; }
   .sh-line .meta { display: block; font-weight: 500; }
   .sh-line > .sh-tag { margin-left: 6px; }
+
+  /* the draft rows of Add */
+  .draft-row input[type], .draft-row select { min-height: 48px; }
+  .draft-row > .check { min-height: 48px; min-width: 64px; }
 </style>
 </head>
 <body>
@@ -99,7 +103,7 @@
   </section>
 
   <section id="tab-list" class="view" hidden>
-    <div id="listRoot"><p class="empty">The table of everything is on its way. For now, open a place on 🏠 Shelves, or search there.</p></div>
+    <div id="listRoot"></div>
   </section>
 
   <section id="tab-recipes" class="view" hidden>
@@ -129,14 +133,14 @@
     <label>Which place are you reviewing?
       <select id="placePick">
         <option value="">Sort it for me (guess)</option>
-        <option value="fridge">Fridge</option>
-        <option value="freezer">Freezer</option>
-        <option value="pantry">Pantry</option>
-        <option value="kitchen">Kitchen (tools, space)</option>
-        <option value="other">Unsorted</option>
       </select>
     </label>
-    <p class="hint">Paste the memo's transcript, one item per line or separated by commas. The full text is archived in ⚙️ → Transcript archive.</p>
+    <label id="shelfRow" hidden>Which shelf?
+      <select id="shelfPick">
+        <option value="">Sort it for me (guess)</option>
+      </select>
+    </label>
+    <p class="hint">Paste the memo's transcript, one item per line or separated by commas. The full text is archived in ⚙️ → Transcript archive. To type rows in a table, use ☰ List → Type or paste rows.</p>
     <textarea id="transcript" rows="5" placeholder="Paste or type…"></textarea>
     <div class="row wrap">
       <button id="listen" type="button" class="big">🎤 Speak</button>
@@ -145,9 +149,9 @@
     <p id="listenNote" class="hint" hidden></p>
     <div id="review" hidden>
       <h3>Check the draft</h3>
-      <p class="hint">Same name, same expiry date and same place updates the line already in the pantry. A new expiry date makes a new line. Untick to drop an item.</p>
+      <p class="hint">Check the place and shelf of each. Same name, same expiry date and same place updates the line already there. A new expiry date makes a new line. Untick to drop an item.</p>
       <ul id="draft" class="cards"></ul>
-      <button id="save" type="button" class="big primary">Save to pantry</button>
+      <button id="save" type="button" class="big primary">Save to the shelves</button>
     </div>
     <p id="saveNote" class="hint" hidden></p>
   </section>

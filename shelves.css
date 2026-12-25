@@ -159,6 +159,20 @@ button.sh-drop { -webkit-flex: 0 0 auto; flex: 0 0 auto; min-height: 48px; margi
 .sh-tray { display: flex; flex-wrap: wrap; align-items: center; margin: 14px 0; padding-right: 74px; font-size: 13px; }
 .sh-tray > span { width: 100%; font-weight: 700; margin-bottom: 2px; }
 .sh-tray > button { min-height: 48px; margin: 0 8px 10px 0; font-size: 14px; }
+/* where a dragged thing would land: the shelf or place, and a bar beside the spot */
+.sh-arranging > .sh-shelf.sh-over { border-style: solid; box-shadow: 0 0 0 4px var(--sun), 0 0 0 7px var(--surface-ink); }
+.sh-arranging button.sh-cell.sh-before::before, .sh-arranging button.sh-cell.sh-after::after { content: ""; position: absolute; top: 4px; width: 5px; height: 80px; background: var(--surface-ink); border-radius: 3px; }
+.sh-arranging button.sh-cell.sh-before::before { left: -4px; }
+.sh-arranging button.sh-cell.sh-after::after { right: -4px; }
+.sh-tray > button.sh-over { background: var(--sun); outline: 4px solid var(--ink); outline-offset: 2px; }
+button.sh-cell.sh-flying.sh-aim { opacity: .5; }   /* over a place button: let it show through */
+.sh-arranging.sh-has-pick > .sh-shelf { cursor: pointer; }   /* older iOS taps only what looks tappable */
+.sh-banner > button { min-width: 48px; }
+@media (max-width: 559px) { .sh-banner > .sh-grow.sh-long { -webkit-flex-basis: 100%; flex-basis: 100%; } }   /* on a phone a long message has its own line */
+.sh-banner.sh-bad { background: var(--coral); }
+button.sh-arrange { white-space: nowrap; }
+@media (max-width: 374px) { button.sh-arrange { width: 48px; padding: 0; } .sh-arrange > .sh-word { display: none; } }
+body.sh-dragging { -webkit-user-select: none; user-select: none; cursor: grabbing; }
 
 /* ---- list ---- */
 .sh-filters { display: flex; flex-wrap: wrap; margin-bottom: 6px; }
@@ -179,6 +193,37 @@ button.sh-chip.sh-on { background: var(--mint); border-width: 3px; }
 .sh-bar.sh-low > i, .sh-bar.sh-soon > i, .sh-bar.sh-past > i { background: var(--coral); }
 .sh-wide { display: none; }
 @media (min-width: 640px) { .sh-table .sh-wide { display: table-cell; } }
+.sh-table td { word-break: break-word; }
+.sh-table tr[data-id]:focus { outline: 3px solid var(--sun); outline-offset: -3px; }
+.sh-thing > b { display: block; }
+.sh-rowtags > .sh-tag { margin: 3px 3px 0 0; }
+.sh-enter { margin-bottom: 10px; }
+.sh-how > small { display: block; font-size: 11px; opacity: .65; }
+.sh-filters small { font-weight: 500; opacity: .75; }
+@media (min-width: 640px) { .sh-where > small.sh-narrow { display: none; } }
+/* typing rows: two lines a row on a phone, one on a wider screen */
+.sh-ehead { display: none; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.sh-erow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px dashed rgba(127,120,140,.5); }
+.sh-erow > input[type], .sh-erow > select { width: 100%; min-width: 0; min-height: 48px; padding: 6px 8px; font-size: 16px; border-width: 2px; border-radius: 10px; }
+.sh-erow > .sh-e-name { grid-column: 1 / 7; }
+.sh-erow > .sh-e-quantity { grid-column: 7 / 10; }
+.sh-erow > .sh-e-unit { grid-column: 10 / 13; }
+.sh-erow > .sh-e-place { grid-column: 1 / 7; }
+.sh-erow > .sh-e-shelf { grid-column: 7 / 11; }
+.sh-erow > button.sh-e-drop { grid-column: 11 / 13; min-width: 48px; min-height: 48px; padding: 0; box-shadow: none; }
+@media (min-width: 640px) {
+  .sh-ehead, .sh-erow { display: grid; grid-template-columns: minmax(0, 2fr) 84px 92px minmax(0, 1.5fr) minmax(0, 1.5fr) 48px; grid-gap: 6px; }
+  .sh-erow { margin-bottom: 6px; padding-bottom: 0; border-bottom: 0; }
+  .sh-erow > .sh-e-name, .sh-erow > .sh-e-quantity, .sh-erow > .sh-e-unit, .sh-erow > .sh-e-place, .sh-erow > .sh-e-shelf,
+  .sh-erow > button.sh-e-drop { grid-column: auto; }
+}
+.sh-planlist { list-style: none; margin: 0 0 8px; padding: 0; }
+.sh-plan { display: flex; align-items: center; min-height: 48px; margin-bottom: 8px; padding: 6px 10px; background: #fff; color: var(--surface-ink); border: 2px solid var(--surface-ink); border-radius: 12px; }
+.sh-plan small { display: block; font-size: 13px; opacity: .8; }
+.sh-plan > select { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 128px; margin-left: 8px; padding: 4px 6px; font-size: 16px; border-width: 2px; }
+.sh-plan-place { background: var(--mint); }
+.sh-plan-bad { background: #ffe1dc; }
+.sh-plan-same { border-style: dashed; }
 
 /* ---- panels from the bottom ---- */
 .sh-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 35; display: flex; align-items: flex-end; justify-content: center; background: rgba(47,45,61,.45); }
