@@ -45,7 +45,8 @@
     var unsent = state.items.concat(state.shopping, state.storage).filter(isDirty).length +
       state.checks.concat(state.transcripts, state.notes).filter(isUnsent).length;
     var tail = extra || (unsent ? unsent + ' not sent yet' : '');
-    WTC.$('statusPill').textContent = s ? 'signed in: ' + s.email + (tail ? ' · ' + tail : '') : 'this device only';
+    WTC.$('statusPill').textContent = s ? 'signed in: ' + s.email + (tail ? ' · ' + tail : '') :
+      DB.lapsed() ? 'Sign in again ›' : 'this device only';
   }
 
   // ---- the clash log, newest first ----

@@ -17,6 +17,12 @@
     WTC.reportError(DB.explain(e));
   }
   if (DB.session()) WTC.sync.start().catch(offline);
+  // The status at the top opens the sign-in box.
+  WTC.$('statusPill').addEventListener('click', function () {
+    if (WTC.$('drawer').hidden) WTC.$('gear').click();
+    var email = WTC.$('dbEmail');
+    if (!DB.session()) { email.value = email.value || DB.lapsed() || ''; email.scrollIntoView(); }
+  });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) WTC.sync.refresh().catch(offline);
   });

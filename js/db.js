@@ -5,9 +5,12 @@
   var CFG = root.WTC_CONFIG;
   var SESSION_KEY = 'wtc.session';
 
+  var LAPSED_KEY = 'wtc.lapsed';   // the email whose sign-in the database stopped accepting
   function session() { return WTCStore.read(SESSION_KEY, null) || null; }
+  function lapsed() { return session() ? null : WTCStore.read(LAPSED_KEY, null) || null; }
   // Storage blocked: the session lasts this page load only (WTCStore never throws).
   function saveSession(s) {
+    try { localStorage.removeItem(LAPSED_KEY); } catch (e) { /* blocked: nothing to remove */ }
     if (s) WTCStore.write(SESSION_KEY, s);
     else { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* blocked: nothing to remove */ } }
   }
@@ -53,6 +56,14 @@
     var s = session();
     if (!s || !s.expires_at || s.expires_at - Date.now() > 60000) return Promise.resolve(s);
     refreshing = refreshing || authenticate('refresh_token', { refresh_token: s.refresh_token }, s.email)
+      .catch(function (e) {
+        if (e.status !== 400 && e.status !== 401) throw e;           // no connection or a server fault: try later
+        var now = session();
+        if (now && now.refresh_token !== s.refresh_token) return now;  // another open page renewed it first
+        saveSession(null);                                            // it will never work again: ask for a sign-in
+        WTCStore.write(LAPSED_KEY, s.email || 'family');
+        throw e;
+      })
       .finally(function () { refreshing = null; });
     return refreshing;
   }
@@ -107,7 +118,7 @@
     if (/secret API key in browser/i.test(m)) return 'The family database is refusing this page right now (its key setting). This device keeps its copy.';
     if (/invalid login credentials/i.test(m)) return 'The email or password is not right.';
     if (/email not confirmed/i.test(m)) return 'This login has not been confirmed yet. Ask whoever set up the family login.';
-    if (/jwt expired|invalid jwt|token is expired/i.test(m) || (e && e.status === 401 && session())) return 'Your sign-in has expired. Sign in again.';
+    if (/refresh token|jwt expired|invalid jwt|token is expired/i.test(m) || (e && e.status === 401 && session())) return 'Your sign-in has expired. Sign in again.';
     if (/duplicate key|23505/i.test(m)) return 'There is already a line with this name in that place. Change the name, the place or the date.';
     if (/row-level security|permission denied|42501/i.test(m)) return 'Not allowed. Sign in with the family login.';
     if ((e && e.name === 'AbortError') || /failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'No connection to the family database. This device keeps its copy.';
@@ -115,7 +126,7 @@
   }
 
   root.WTCDb = {
-    session: session, signIn: signIn, signOut: signOut,
+    session: session, lapsed: lapsed, signIn: signIn, signOut: signOut,
     select: select, insert: insert, upsert: upsert, patch: patch, remove: remove, count: count, explain: explain
   };
 })(typeof window !== 'undefined' ? window : globalThis);

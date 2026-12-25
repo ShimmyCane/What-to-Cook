@@ -15,10 +15,14 @@
   function todayIso() { return S.isoDay(S.today()); }
 
   // ---- errors: kept at the bottom, shown only when the user opts in ----
+  var closed = '';   // the newest message when the panel was closed: it stays shut until there is another
   var errorLog = root.WTCErrors.create(function (lines) {
-    var panel = $('errorPanel');
-    panel.hidden = !(Store.read(KEY.errors, false) === true && lines.length);
-    panel.textContent = lines.join('\n');
+    var panel = $('errorPanel'), newest = lines[lines.length - 1] || '';
+    panel.hidden = !(Store.read(KEY.errors, false) === true && lines.length && newest !== closed);
+    panel.textContent = '';
+    panel.appendChild(U.button('errorClose', '✕', function () { closed = newest; panel.hidden = true; }))
+      .setAttribute('aria-label', 'Hide these messages');
+    panel.appendChild(U.el('div', '', lines.join('\n')));
   }, 20);
   function reportError(msg) { errorLog.report(msg); }
 
