@@ -264,3 +264,9 @@ a { color: var(--ink); }
 #tab-recipes .ing li.dim { opacity: .75; }
 .pick:not(.on) { opacity: .78; }
 .slots + button { margin-top: 12px; }
+
+/* The error box can be closed, and never covers the settings button. */
+.errorClose { float: right; width: 48px; height: 48px; margin: 0 0 4px 8px; font-size: 20px; }
+.gear { z-index: 60; }
+.drawer { z-index: 50; }
+#statusPill { cursor: pointer; }
