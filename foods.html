@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What to Make — Food list</title>
-<link rel="stylesheet" href="style.css?v=0.10.1">
+<link rel="stylesheet" href="style.css?v=0.11.0">
 <style>
   .tabs { flex-wrap: wrap; }
-  .tab { flex: 1 1 auto; }
+  .tabs > .tab { flex: 1 1 auto; margin: 0 4px 8px; }
   .card .pair input, .card .pair select, .card input, .card select { min-width: 0; max-width: 100%; }
 </style>
 </head>
@@ -46,16 +46,16 @@
   <ul id="errorList" class="plain"></ul>
 </main>
 
-<script src="js/config.js?v=0.10.1"></script>
-<script src="js/util.js?v=0.10.1"></script>
-<script src="js/db.js?v=0.10.1"></script>
+<script src="js/config.js?v=0.11.0"></script>
+<script src="js/util.js?v=0.11.0"></script>
+<script src="js/db.js?v=0.11.0"></script>
 <script>
 (function () {
   'use strict';
   var DB = window.WTCDb, el = WTCUtil.el;
   var KEY_ROWS = 'wtc.foods', KEY_ERRORS = 'wtc.showErrors';
   var PLACES = ['fridge', 'pantry', 'freezer', 'other'];
-  var KINDS = ['', 'dry', 'wet', 'tool', 'space'];
+  var KINDS = ['', 'dry', 'wet', 'supply', 'tool', 'space'];
   var $ = function (id) { return document.getElementById(id); };
   var rows = [];          // { id, name, location, kind, category, fridge_days, notes, dirty }
   var place = '';         // '' = all places

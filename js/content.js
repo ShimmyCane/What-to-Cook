@@ -4,6 +4,7 @@
   'use strict';
   var VERSION = root.WTC_CONFIG.version;
   var VERSIONS = [
+    { v: '0.11.0', date: '2026-12-25', text: 'Shelves replaces the Kitchen screen: every place drawn with what is in it, shelf by shelf, and a panel for each thing (how full, how many to keep, used some, move). Arrange by dragging or tapping. A List tab to sort, filter, and type or paste rows. Still here? asks about things that should be gone. Recipes, Prep and Week are now inside Cook. Add your own places and shelves; supplies restock but are never ingredients. When the same line was changed in two places, the later change is kept and listed in Settings. Works on older iPads and iPhones.' },
     { v: '0.10.1', date: '2026-12-23', text: 'New name: What to Make. A preview of the coming shelves, with sample data, is under Pages.' },
     { v: '0.10.0', date: '2026-12-22', text: 'Inventory loop: record, use, decay, restock. Cards have a Used button (any amount), and a lower quantity in Details is logged as used, so the app learns how fast each food goes; "Eats per day" is now optional. A thin bar shows the shelf life left. New Restock tab: what is running out, a shared shopping list, Put away (bought things go through the Add check, then into stock), and what was used or tossed in 30 days. Check-ins are shared between devices. The use-soon rule is the same on every screen. Search answers "do we have it?": use-soon food is included, food that has gone is listed with the day it went, and lines not checked for a week say so. Family names come from the database. Sync: one refused row no longer blocks the rest, and an edit made during a sync is no longer missed.' },
     { v: '0.9.4', date: '2026-11-12', text: 'Dark mode: the header title, the filter toggles (All, Favourites, Select all and so on) and plain links no longer show dark text on a dark background.' },
@@ -26,14 +27,16 @@
     { done: true, text: 'Usage: amounts logged; the rate is learned per food.' },
     { done: true, text: 'Reorder: running-out list, shopping list, put away.' },
     { done: true, text: 'Recipe book, Prep and Week read the same stock.' },
+    { done: true, text: 'Shelves: a home inventory you can see, with places, arranging and a list.' },
+    { done: false, text: 'Tidy the old units, so sizes and remarks show apart from the count.' },
     { done: false, text: 'Cooking a recipe logs its ingredients as used.' },
     { done: false, text: 'Recipe trials to the family database.' },
     { done: false, text: 'Week plan sends missing ingredients to the shopping list.' },
     { done: false, text: 'Food journal (convo v0.3): questions still open.' }
   ];
   var PAGES = [
-    { label: '🏠 Kitchen', tab: 'pantry' },
-    { label: '🗄️ Shelves preview (sample data)', href: 'shelves.html' },
+    { label: '🏠 Shelves', tab: 'shelves' },
+    { label: '☰ List', tab: 'list' },
     { label: '🧾 Food list (fridge days and places)', href: 'foods.html' },
     { label: '📖 Recipe book', tab: 'recipes' },
     { label: '🎙️ Add from a memo or list', tab: 'capture' },

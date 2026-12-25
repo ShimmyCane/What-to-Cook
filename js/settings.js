@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var WTC = root.WTC, DB = root.WTCDb, U = root.WTCUtil, $ = WTC.$, el = U.el, KEY = WTC.KEY, content = WTC.content;
-  var members = WTC.state.members, transcripts = WTC.state.transcripts, notes = WTC.state.notes;
+  var members = WTC.state.members, transcripts = WTC.state.transcripts, notes = WTC.state.notes, Store = root.WTCStore;
 
   function fill(id, rows, draw) {
     var ul = $(id);
@@ -19,9 +19,12 @@
     var sel = $('member'), keep = sel.value;
     sel.textContent = '';
     members.forEach(function (m) { var o = el('option', '', m); o.value = m; sel.appendChild(o); });
+    if (members.indexOf(keep) === -1) keep = Store.read(KEY.member, '');   // who used this device last
     if (members.indexOf(keep) !== -1) sel.value = keep;
+    $('whoRow').hidden = members.length < 2;
     $('memberList').value = members.join('\n');
   }
+  $('member').addEventListener('change', function () { WTC.write(KEY.member, $('member').value); });
   $('saveMembers').addEventListener('click', function () {
     var list = $('memberList').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     WTC.refill(members, list.length ? list : ['Me']);
@@ -56,13 +59,41 @@
   $('noteSave').addEventListener('click', function () {
     var text = $('noteText').value.trim();
     if (!text) return;
-    var current = document.querySelector('.tab.on');
-    var where = current ? current.dataset.tab : 'page';
-    notes.push({ id: U.newUuid(), at: WTC.nowIso(), status: 'open', text: text, where: where, version: content.VERSION, synced: false });
+    notes.push({ id: U.newUuid(), at: WTC.nowIso(), status: 'open', text: text, where: WTC.currentTab || 'page', version: content.VERSION, synced: false });
     $('noteText').value = '';
     renderNotes();
     WTC.persist();   // sent to wtc_notes when signed in; otherwise it waits on this device
   });
+  // ---- changes that crossed: what the side that lost had said ----
+  var FIELDS = { name: 'name', quantity: 'amount', unit: 'unit', status: 'state', expires_on: 'use by', notes: 'notes', kind: 'kind',
+    storage_id: 'place', shelf: 'shelf', stored_location: 'kind of place', keep_quantity: 'keep on hand', full_quantity: 'a full one holds',
+    daily_rate: 'eats per day', size_label: 'size', shape: 'picture', fav: 'favourite', tracking: 'tracking', category: 'category',
+    decay_curve: 'how it goes off', shelves: 'shelves', ticked: 'ticked', removed: 'removed' };
+  var STATES = { in_stock: 'in stock', eaten: 'finished', used_up: 'used up', tossed: 'tossed' };
+  function said(key, v) {
+    if (v == null || v === '') return 'blank';
+    if (key === 'storage_id') { var p = WTC.state.storage.filter(function (x) { return x.id === v; })[0]; return p ? p.name : 'another place'; }
+    if (key === 'shelf') return (+v + 1) + ' from the top';
+    if (key === 'status') return STATES[v] || v;
+    if (Array.isArray(v)) return v.join(', ');
+    if (typeof v === 'boolean') return v ? 'yes' : 'no';
+    return String(v);
+  }
+  function renderClashes() {
+    var list = Store.readList(KEY.clashes);
+    $('clashCount').textContent = String(list.length);
+    $('clashClear').hidden = !list.length;
+    fill('clashList', list, function (c) {
+      var lost = c.lost || {};
+      var parts = Object.keys(lost).filter(function (k) { return FIELDS[k]; }).map(function (k) { return FIELDS[k] + ' ' + said(k, lost[k]); });
+      return (c.name || 'A line') + ' · ' + new Date(c.at).toLocaleString() + '. ' +
+        (c.winner === 'device' ? 'Kept this device’s change. The database had: ' : 'Kept the database’s change. This device had: ') +
+        (parts.join(', ') || 'only small details') + '.';
+    });
+    if (!list.length) fill('clashList', ['Nothing has crossed.'], String);
+  }
+  $('clashClear').addEventListener('click', function () { WTC.write(KEY.clashes, []); renderClashes(); });
+
   $('showErrors').checked = root.WTCStore.read(KEY.errors, false) === true;
   $('showErrors').addEventListener('change', function (e) { WTC.write(KEY.errors, e.target.checked); WTC.renderErrors(); });
 
@@ -99,11 +130,13 @@
 
   WTC.on('notes', renderNotes);
   WTC.on('archive', renderArchive);
+  WTC.on('clashes', renderClashes);
   WTC.on('start', function () {
     renderMembers();
     renderPages();
     renderArchive();
     renderNotes();
+    renderClashes();
     fill('versionList', content.VERSIONS, function (v) { return 'v' + v.v + ' · ' + v.date + '\n' + v.text; });
     fill('todoList', content.TODO, function (t) { return (t.done ? '✅ ' : '⬜ ') + t.text; });
   });

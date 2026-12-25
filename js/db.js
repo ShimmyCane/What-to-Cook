@@ -88,7 +88,8 @@
     return request('POST', '/rest/v1/' + table + '?on_conflict=id', { body: rows, prefer: 'return=minimal,resolution=' + (keep ? 'ignore' : 'merge') + '-duplicates' });
   }
   function remove(table, filter) { return request('DELETE', '/rest/v1/' + table + '?' + filter, { prefer: 'return=minimal' }); }
-  function patch(table, filter, body) { return request('PATCH', '/rest/v1/' + table + '?' + filter, { body: body, prefer: 'return=minimal' }); }
+  // The changed rows come back, so sync can tell when a guarded patch matched nothing.
+  function patch(table, filter, body) { return request('PATCH', '/rest/v1/' + table + '?' + filter, { body: body, prefer: 'return=representation' }); }
 
   // Row count for one table. Needs the signed-in policy; anon sees nothing.
   function count(table) {

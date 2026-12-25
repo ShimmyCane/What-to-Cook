@@ -273,7 +273,7 @@
 
   function render() {
     var book = $('book'); book.textContent = ''; book.classList.remove('list');
-    var stock = S.inStock(WTC.state.items);
+    var stock = S.inStock(WTC.state.items).filter(S.isFood);   // supplies are never ingredients
     var all = recipes.map(function (r, i) {
       var sum = R.summary(r, stock), diff = R.difficulty(r, R.personalOf(trials, r.id));
       return { r: r, i: i, sum: sum, diff: diff };

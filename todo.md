@@ -5,10 +5,12 @@ Open items only. What was built is in the version log (`js/content.js`); decisio
 ## Waiting on the owner: the app
 
 - [x] Shelves mockup: looked at and answered (`convo/convo v1.2.md`). The build follows `research/visual-inventory/build-plan.md`.
-- [ ] **Shelves database change and unit tidy-up:** say yes and Claude applies `supabase/shelves.sql`, then `supabase/tidy_units.sql`. Needed before the shelves are published.
+- [x] Shelves database change applied 2026-12-23 (`supabase/shelves.sql`); a copy from before is in schema `wtc_backup`.
+- [ ] Unit tidy-up (`supabase/tidy_units.sql`): still to run, now that the shelves are built (0.11.0).
+- [ ] **Try Shelves on the old iPad and iPhone** (0.11.0): open a place, tap a thing, drag one in Arrange, type a few rows in List. It was checked only in a new browser.
 - [ ] **Security:** turn off new sign-ups in the Supabase dashboard. (The family-only lock on the `wtc_` tables was applied 2026-12-22.)
 - [ ] **Old names and lists** are still in git history. The repo stays public; decide whether to rewrite history.
-- [ ] **Try the inventory loop on a phone** (0.10.0): Used, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.
+- [ ] **Try the inventory loop on a phone** (now on Shelves): Used some, Restock, Put away. Then answer the three questions in `convo/convo v1.0.md`.
 - [ ] **Clear the lines past their date** in Use soon. Finished or tossed, so the record is true again.
 - [ ] **Test the recipe book** on a phone or iPad (Settings → Pages → Recipe book): the flip, the filters, and whether the starter recipes fit the family.
 - [ ] **Recipe book questions** (convo v0.8): should everyone in the family edit recipes and add scores, or only read and tap a score? Which small logo for each person? Show me a flip-card example you like.

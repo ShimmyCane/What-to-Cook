@@ -74,7 +74,7 @@
     $('putAway').disabled = !got;
     $('putAway').textContent = '📦 Put away what I bought' + (got ? ' (' + got + ')' : '');
 
-    fill('usageList', S.usageReport(state.items, state.checks, null, REPORT_DAYS), 'Nothing logged yet. Tap Used on a card in 🏠 Kitchen, or lower its quantity.', function (u) {
+    fill('usageList', S.usageReport(state.items, state.checks, null, REPORT_DAYS), 'Nothing logged yet. Tap a thing on 🏠 Shelves or ☰ List, then Used some, or lower how many there are.', function (u) {
       var unit = u.unit ? ' ' + u.unit : '', bits = [];
       if (u.used) bits.push('used ' + u.used + unit + ' (about ' + u.perWeek + ' a week)');
       if (u.tossedLines) bits.push('🗑️ tossed ' + (u.tossed ? u.tossed + unit : u.tossedLines + '×'));
