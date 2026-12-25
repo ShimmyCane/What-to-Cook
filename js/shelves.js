@@ -38,7 +38,7 @@
  *   A new line elsewhere (Add, Put away) lands on a shelf by its storage_id, shelf and position. */
 (function (root) {
   'use strict';
-  var WTC = root.WTC, S = root.WTCStock, M = root.WTCMerge, P = root.Sprites, G = root.WTCShape, U = root.WTCUtil, $ = WTC.$;
+  var WTC = root.WTC, S = root.WTCStock, M = root.WTCMerge, P = root.Sprites, P2 = root.WTCParse, G = root.WTCShape, U = root.WTCUtil, $ = WTC.$;
   var items = WTC.state.items, checks = WTC.state.checks, esc = P.esc;
   var UNSORTED = 'unsorted';
   var UNSORTED_PLACE = { id: null, name: 'Unsorted', type: 'box', shelves: ['Not in a place yet'] };
@@ -52,7 +52,6 @@
     pantry: ['Top shelf', 'Middle shelf', 'Bottom shelf'], cabinet: ['Top shelf', 'Bottom shelf'], closet: ['Top shelf', 'Middle shelf', 'Bottom shelf'],
     rack: ['Top shelf', 'Bottom shelf'], drawer: ['Top drawer', 'Middle drawer', 'Bottom drawer'], box: ['Inside'], attic: ['Shelf', 'Floor'], shed: ['Shelf', 'Floor']
   };
-  var TOOL_WORDS = /\b(hammer|wrench|screwdriver|saw|drill|plier|ladder|knife|knives|pan|pot|whisk|blender|peeler|spatula|tongs|grater|kettle|toaster|flashlight|scissors|toolbox|tool)s?\b/i;
 
   var screen = { view: 'home', placeId: null };
   var query = '';
@@ -120,17 +119,16 @@
   // Things that ran out and keep their dashed outline: one per name with nothing in stock, if there is a number
   // to keep, or (no number set) it was finished lately, as Restock counts it. A number of 0 means: do not.
   function outlines() {
-    var here = {}, last = {}, ended = {};
+    var here = {}, last = {}, ended = S.endTimes(checks);
     S.inStock(items).forEach(function (it) { here[S.norm(it.name)] = true; });
     items.forEach(function (it) {
       var k = S.norm(it.name);
       if (it.status === 'in_stock' || !S.isConsumable(it) || here[k]) return;
-      if (!last[k] || M.time(it.updated_at) > M.time(last[k].updated_at)) last[k] = it;
+      if (!last[k] || M.time(S.endedAt(it, ended)) > M.time(S.endedAt(last[k], ended))) last[k] = it;
     });
-    checks.forEach(function (c) { if (!ended[c.item_id] || String(c.at) > ended[c.item_id]) ended[c.item_id] = String(c.at); });
     return Object.keys(last).map(function (k) { return last[k]; }).filter(function (it) {
       if (it.keep_quantity != null) return it.keep_quantity > 0;
-      var at = S.parseDay(ended[it.id] || it.updated_at);
+      var at = S.parseDay(S.endedAt(it, ended));
       return it.status !== 'tossed' && !!at && S.daysBetween(at, S.today()) <= S.RULES.windowDays;
     });
   }
@@ -204,15 +202,15 @@
     var box = $('shGone');
     box.textContent = '';
     if (!q) return;
-    var here = {}, last = {};
+    var here = {}, last = {}, ended = S.endTimes(checks);
     all.forEach(function (v) { here[S.norm(v.item.name)] = true; });
     items.filter(function (it) { return it.status !== 'in_stock' && S.isConsumable(it) && !here[S.norm(it.name)] && matches(it, q); })
       .forEach(function (it) {
         var k = S.norm(it.name);
-        if (!last[k] || M.time(it.updated_at) > M.time(last[k].updated_at)) last[k] = it;
+        if (!last[k] || M.time(S.endedAt(it, ended)) > M.time(S.endedAt(last[k], ended))) last[k] = it;
       });
     Object.keys(last).sort().forEach(function (k) {
-      var it = last[k], li = U.el('li', 'slot'), txt = U.el('div', 'grow'), day = S.parseDay(it.updated_at);
+      var it = last[k], li = U.el('li', 'slot'), txt = U.el('div', 'grow'), day = S.parseDay(S.endedAt(it, ended));
       txt.appendChild(U.el('div', 'sname', it.name));
       txt.appendChild(U.el('div', 'meta', (it.status === 'tossed' ? 'tossed' : 'finished') + (day ? ' on ' + S.isoDay(day) : '')));
       var add = U.button('tiny', '🛒', function () { WTC.addToShopping([{ name: it.name, unit: shortUnit(it.unit) }]); add.textContent = '🛒 On the list'; });
@@ -292,7 +290,7 @@
     if (it.size_label) out.push('Size: ' + it.size_label);
     if (it.unit && !S.isMeasure(it.unit)) out.push('Unit: ' + it.unit);
     if (!here) {
-      var ended = S.parseDay(it.updated_at);
+      var ended = S.parseDay(S.endedAt(it, S.endTimes(checks)));
       out.push((it.status === 'tossed' ? 'Tossed' : 'Finished') + (ended ? ' on ' + S.isoDay(ended) : ''));
     } else {
       if (left != null) out.push(left < 0 ? 'Past its date by ' + days(-left) : left === 0 ? 'Use today' : left <= 60 ? 'Use by: in ' + days(left) : 'Use by ' + it.expires_on);
@@ -447,7 +445,10 @@
     else if (act === 'step') {
       var key = b.getAttribute('data-key'), by = +b.getAttribute('data-by') * (/^(g|ml|grams?)$/i.test(it.unit || '') ? 100 : 1);
       var from = key === 'keep' ? +it.keep_quantity || 0 : it.status === 'in_stock' ? S.holding(it) : 0;
-      if (key === 'quantity' && it.quantity == null) from = 0;
+      if (key === 'quantity' && it.quantity == null) {
+        if (by < 0) return;      // nothing counted: one less would mean "none left"
+        from = 0;
+      }
       setNumber(key, Math.max(0, S.round2(from + by)));
     } else if (act === 'useSome') WTC.act.use(it, parseFloat(box.querySelector('.sh-some').value));
     else if (act === 'finish') WTC.act.finish(it);
@@ -489,8 +490,11 @@
 
   // ---- "+" on a shelf ----
   var KINDS = [['food', 'Food'], ['supply', 'Supply'], ['tool', 'Tool']];
+  // The words in the name decide, as in Add (WTCParse.classify); a name that says nothing goes by the place.
   function kindGuess(name, p) {
-    if (/tool/i.test(p.name) || TOOL_WORDS.test(name)) return 'tool';
+    var said = P2.classify(name);
+    if (said) return said;
+    if (/tool/i.test(p.name)) return 'tool';
     return !p.id || locationFor(p) !== 'other' ? 'food' : 'supply';
   }
   function addHtml() {
@@ -527,7 +531,7 @@
     }
     var qty = parseFloat($('shAddQty').value), unit = $('shAddUnit').value.trim();
     qty = isNaN(qty) || qty < 0 ? null : S.round2(qty);
-    var chosen = sheet.itemKind || kindGuess(name, p), parsed = root.WTCParse.parseLine(name);
+    var chosen = sheet.itemKind || kindGuess(name, p), parsed = P2.parseLine(name);
     var wet = /^(fridge|freezer)$/.test(p.type) || (parsed && parsed.kind === 'wet');
     var line = { name: name, quantity: qty, unit: unit, kind: chosen === 'food' ? (wet ? 'wet' : 'dry') : chosen,
       category: chosen === 'food' && parsed ? parsed.category : '', storage_id: p.id, shelf: sheet.shelf,
@@ -831,6 +835,6 @@
     },
     openHome: openHome, openPlace: openPlace, openThing: openThing, render: draw,
     linesOn: linesOn, placeIdOf: function (it) { return placeIdOf(it); }, shelfOf: shelfOf, nextPosition: nextPosition,
-    describe: function (it) { return describe(it); }
+    describe: function (it, usage, places) { return describe(it, usage, places); }
   };
 })(window);

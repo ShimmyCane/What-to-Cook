@@ -38,17 +38,16 @@
   // In stock, and one outline per thing that ran out. The same rule as outlines() in js/shelves.js (a test compares).
   function tableLines(items, checks, now) {
     now = now || S.today();
-    var here = {}, last = {}, ended = {};
+    var here = {}, last = {}, ended = S.endTimes(checks);
     S.inStock(items).forEach(function (it) { here[S.norm(it.name)] = true; });
     items.forEach(function (it) {
       var k = S.norm(it.name);
       if (it.status === 'in_stock' || !S.isConsumable(it) || here[k]) return;
-      if (!last[k] || M.time(it.updated_at) > M.time(last[k].updated_at)) last[k] = it;
+      if (!last[k] || M.time(S.endedAt(it, ended)) > M.time(S.endedAt(last[k], ended))) last[k] = it;
     });
-    checks.forEach(function (c) { if (!ended[c.item_id] || String(c.at) > ended[c.item_id]) ended[c.item_id] = String(c.at); });
     return S.inStock(items).concat(Object.keys(last).map(function (k) { return last[k]; }).filter(function (it) {
       if (it.keep_quantity != null) return it.keep_quantity > 0;
-      var at = S.parseDay(ended[it.id] || it.updated_at);
+      var at = S.parseDay(S.endedAt(it, ended));
       return it.status !== 'tossed' && !!at && S.daysBetween(at, now) <= S.RULES.windowDays;
     }));
   }
@@ -273,7 +272,7 @@
   };
   function lines() {
     if (cache) return cache;
-    var at = {}, places = WTC.places(), usage = S.usageIndex(items, checks);   // for when SH.describe passes these on; today it drops them
+    var at = {}, places = WTC.places(), usage = S.usageIndex(items, checks);
     places.forEach(function (p, i) { at[p.id] = i; });
     cache = tableLines(items, checks).map(function (it) {
       var v = SH.describe(it, usage, places);

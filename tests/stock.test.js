@@ -438,3 +438,10 @@ test('move: an empty line with a number to keep does not join another unit', () 
   assert.equal(move(items, 'y', to('Fridge')).why, 'unit');
   assert.equal(move(items, 'x', to('Pantry')).why, 'unit');
 });
+
+test('when a line ended is read from the ledger, so moving its outline changes nothing', () => {
+  const line = { id: 'x', updated_at: '2026-03-09T10:00:00Z' };
+  const ended = S.endTimes([{ item_id: 'x', action: 'ate', at: '2026-03-01T10:00:00Z' }, { item_id: 'x', action: 'kept', at: '2026-03-05T10:00:00Z' }]);
+  assert.equal(S.endedAt(line, ended), '2026-03-01T10:00:00Z');
+  assert.equal(S.endedAt({ id: 'y', updated_at: line.updated_at }, ended), line.updated_at);
+});

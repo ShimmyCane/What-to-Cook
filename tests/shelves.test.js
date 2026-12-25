@@ -18,13 +18,6 @@ test('index.html links the shelf files with the current version, in an order tha
     ['shelves', 'arrange'], ['shelves', 'list'], ['settings', 'app']]) assert.ok(at(first) < at(then), `${first} before ${then}`);
 });
 
-test('the scripts that hold the screens stay readable to iOS 12', () => {
-  for (const file of ['core', 'sync', 'pantry', 'shelves', 'arrange', 'list', 'app', 'settings']) {
-    const code = read(`js/${file}.js`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
-    assert.doesNotMatch(code, /\?\.(?!\d)|\?\?|=>|\bconst\s|\blet\s|Object\.fromEntries/, file);
-  }
-});
-
 // js/pantry.js on a stand-in page: the state, the ledger and nothing else.
 function pantry() {
   const items = [], checks = [];

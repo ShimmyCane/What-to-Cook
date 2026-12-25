@@ -5,7 +5,7 @@ Called What to Cook until 2026-12-23. The repo, web address, `wtc_` tables, `WTC
 Purpose: a family home inventory, kitchen first. **Record** what is in stock, track its **decay** and **usage**, and **restock** it. Recipes, Prep and Week read the same stock.
 
 - Design: `schematic.md` (current state). To do: `todo.md`.
-- Research: `research/`. The next step, a visual home inventory, is designed in `research/visual-inventory/`; not built yet.
+- Research: `research/`. The visual home inventory (Shelves) is built, 0.11.0; its design is `research/visual-inventory/design.md`. Still to run: the unit tidy-up, `supabase/tidy_units.sql`.
 - Decisions: `convo/convo v1.2.md` is the latest. Never compact or edit older ones; start a new version instead.
 - Folders named `02 Refs/` and `04 AI/` in older notes are in the `ShimmyCane/Index` repo, not here.
 - Notes between repos: table `mc_repo_notes` in the family database (`repo` = who should read it). At the start of a session, read open notes for `What-to-Cook`; reply and set `status`. Say who is writing. Nothing about a person.

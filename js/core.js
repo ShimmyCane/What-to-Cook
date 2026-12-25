@@ -81,6 +81,8 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === (cooking ? 'cook' : name)); });
     document.querySelectorAll('.subtab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
     $('cookNav').hidden = !cooking;
+    // Prep, Week and Restock may use a wider page (old Safari has no :has in CSS).
+    document.querySelector('main').classList.toggle('wide', name === 'prep' || name === 'week' || name === 'restock');
     document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.id !== 'tab-' + name; });
     WTC.currentTab = name;
     emit('tab:' + name);

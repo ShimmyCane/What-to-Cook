@@ -157,6 +157,16 @@
     return p ? p.left : +it.quantity;
   }
 
+  // ---- when a line ended ----
+  // The ledger says when. updated_at only stands in for a line without one, because it also changes when a
+  // ran-out outline is moved. 'kept' is a check or a correction, not an end.
+  function endTimes(checks) {
+    var ended = {};
+    (checks || []).forEach(function (c) { if (c.action !== 'kept' && (!ended[c.item_id] || String(c.at) > ended[c.item_id])) ended[c.item_id] = String(c.at); });
+    return ended;
+  }
+  function endedAt(it, ended) { return ended[it.id] || it.updated_at; }
+
   // ---- restocking ----
   function lowNote(it) { return /running low/i.test(it.notes || ''); }
   // What is left of several counts of one thing, used at one rate: each amount joins on the day it was counted.
@@ -194,18 +204,17 @@
   // Food and supplies to buy again, most urgent first: { name, unit, quantity, why, days }.
   function restock(items, checks, now) {
     now = now || today();
-    var usage = usageIndex(items, checks, now), groups = {}, ended = {}, out = [];
+    var usage = usageIndex(items, checks, now), groups = {}, ended = endTimes(checks), out = [];
     (items || []).filter(isConsumable).forEach(function (it) { var k = norm(it.name); (groups[k] = groups[k] || []).push(it); });
-    (checks || []).forEach(function (c) { if (!ended[c.item_id] || c.at > ended[c.item_id]) ended[c.item_id] = c.at; });
 
     Object.keys(groups).forEach(function (k) {
       var all = groups[k], lines = inStock(all), why = null, days = null;
       // A hand-set rate speaks for the name, whichever of its lines carries it.
       var last = lines.filter(function (it) { return it.daily_rate; })[0] || lines[0] ||
-        all.slice().sort(function (a, b) { return String(b.updated_at || '') < String(a.updated_at || '') ? -1 : 1; })[0];
+        all.slice().sort(function (a, b) { return String(endedAt(b, ended) || '') < String(endedAt(a, ended) || '') ? -1 : 1; })[0];
       var rate = rateOf(last, usage);
       if (!lines.length) {
-        var at = parseDay(ended[last.id] || last.updated_at);
+        var at = parseDay(endedAt(last, ended));
         // Thrown away, or finished long ago: buying it again is a choice, not a habit (a number to keep still counts).
         if (last.status !== 'tossed' && at && daysBetween(at, now) <= RULES.windowDays) { why = 'ran out'; days = -1; }
       } else if (rate) {
@@ -468,7 +477,7 @@
     daysBetween: daysBetween, addDays: addDays, round1: round1, round2: round2, norm: norm, inStock: inStock,
     isConsumable: isConsumable, isFood: isFood, placeOf: placeOf, daysLeft: daysLeft, shelfState: shelfState, isSoon: isSoon,
     lifeLeft: lifeLeft, usageIndex: usageIndex, rateOf: rateOf, forecast: forecast, holding: holding, restock: restock,
-    usageReport: usageReport, askAbout: askAbout, isMeasure: isMeasure, drawState: drawState, storageOf: storageOf,
+    usageReport: usageReport, endTimes: endTimes, endedAt: endedAt, askAbout: askAbout, isMeasure: isMeasure, drawState: drawState, storageOf: storageOf,
     guessedDate: guessedDate, sameUnit: sameUnit, moveLine: moveLine };
   root.WTCStock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

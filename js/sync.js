@@ -8,7 +8,7 @@
  * Places go up before items (items refer to them); a removed place is deleted after its items have moved. */
 (function (root) {
   'use strict';
-  var WTC = root.WTC, DB = root.WTCDb, U = root.WTCUtil, M = root.WTCMerge, state = WTC.state;
+  var WTC = root.WTC, DB = root.WTCDb, U = root.WTCUtil, M = root.WTCMerge, S = root.WTCStock, state = WTC.state;
   var ITEM_FIELDS = ['id', 'name', 'kind', 'category', 'subcategory', 'quality', 'quantity', 'unit', 'servings_left',
     'expires_on', 'freshness', 'stored_location', 'purchase_cost', 'notes', 'status', 'source', 'raw_text',
     'purchased_on', 'counted_on', 'daily_rate', 'fav', 'reviewed_on', 'updated_at', 'stamped_on', 'fridge_days', 'tracking',
@@ -16,7 +16,7 @@
   var PLACE_FIELDS = ['id', 'name', 'type', 'shelves', 'sort', 'updated_at'];
   var SHOP_FIELDS = ['id', 'name', 'quantity', 'unit', 'source', 'ticked', 'created_at'];
   var LIMIT = 2000, KEPT_CLASHES = 100;
-  var timer = null, again = false, changed = false, placesKnown = false, lastPull = 0;
+  var timer = null, again = false, changed = false, lastPull = 0;
   var lane = Promise.resolve();
 
   function inLane(fn) {
@@ -73,7 +73,6 @@
     return DB.select('wtc_storage', 'select=' + PLACE_FIELDS.join(',') + ',created_at&order=sort.asc').then(function (res) {
       var before = state.storage.slice();
       mergeInto(state.storage, res.data || [], 'storage');
-      placesKnown = true;
       // A starting place the database already had under another id: the same name is the same place.
       before.forEach(function (old) {
         if (state.storage.some(function (p) { return p.id === old.id; })) return;
@@ -91,7 +90,10 @@
   // The ledger is shared, so usage is learned from everyone's check-ins, not only this device's.
   function pullChecks() {
     return DB.select('wtc_checkins', 'select=id,item_id,action,quantity_used,note,at&order=at.desc&limit=2000').then(function (res) {
-      WTC.refill(state.checks, (res.data || []).map(function (c) { c.synced = true; return c; }).concat(state.checks.filter(isUnsent)));
+      var there = {};
+      var rows = (res.data || []).map(function (c) { c.synced = true; there[c.id] = true; return c; });
+      // One sent whose answer was lost is still marked unsent here: it must not count twice.
+      WTC.refill(state.checks, rows.concat(state.checks.filter(function (c) { return !c.synced && !there[c.id]; })));
     });
   }
   function pullShopping() {
@@ -190,8 +192,6 @@
   }
 
   function pushItem(it) {
-    // Its place is gone (removed on another device): it shows in the default place.
-    if (placesKnown && it.storage_id && !state.storage.some(function (p) { return p.id === it.storage_id; })) it.storage_id = null;
     function useId(id) {
       if (id === it.id) return;
       state.checks.forEach(function (c) { if (c.item_id === it.id) c.item_id = id; });
@@ -203,17 +203,29 @@
       if (!U.isUuid(it.id)) useId(U.newUuid());
       return insertRow('wtc_items', it, ITEM_FIELDS);
     }
-    if (it.synced && U.isUuid(it.id)) return patch();
-    if (it.status !== 'in_stock') return insert();
-    // Same rule as on the device: same name, expiry and place is one line on the server.
-    var name = String(it.name).replace(/\*/g, '').replace(/[\\%_]/g, '\\$&');
-    return DB.select('wtc_items', 'select=id&status=eq.in_stock&stored_location=eq.' + encodeURIComponent(it.stored_location) +
-      '&storage_id=' + (it.storage_id ? 'eq.' + encodeURIComponent(it.storage_id) : 'is.null') +
-      '&expires_on=' + (it.expires_on ? 'eq.' + it.expires_on : 'is.null') + '&name=ilike.' + encodeURIComponent(name)).then(function (res) {
-      var hit = (res.data || [])[0];
-      if (!hit) return insert();
-      useId(hit.id);
-      return patch();
+    function send() {
+      if (it.synced && U.isUuid(it.id)) return patch();
+      if (it.status !== 'in_stock') return insert();
+      // Same rule as on the device: same name, expiry and place is one line on the server. A line with no
+      // storage_id (every line from before the shelves) is in the default place for its stored_location.
+      var name = String(it.name).replace(/\*/g, '').replace(/[\\%_]/g, '\\$&');
+      return DB.select('wtc_items', 'select=id,storage_id,stored_location&status=eq.in_stock&stored_location=eq.' + encodeURIComponent(it.stored_location) +
+        '&expires_on=' + (it.expires_on ? 'eq.' + it.expires_on : 'is.null') + '&name=ilike.' + encodeURIComponent(name)).then(function (res) {
+        var rows = res.data || [], places = WTC.places();
+        function spot(r) { var p = S.storageOf(r, places); return p ? p.id : ''; }
+        var hit = rows.filter(function (r) { return (r.storage_id || null) === (it.storage_id || null); })[0] ||
+          rows.filter(function (r) { return spot(r) === spot(it); })[0];
+        if (!hit) return insert();
+        useId(hit.id);
+        return patch();
+      });
+    }
+    // Its place was removed on another device: the database refuses it, so it goes to the default place.
+    return send().catch(function (e) {
+      if (!/foreign key/i.test(e.message || '') || !it.storage_id ||
+        state.storage.some(function (p) { return p.id === it.storage_id; })) throw e;
+      it.storage_id = null;
+      return send();
     });
   }
   function pushShopping(r) {
