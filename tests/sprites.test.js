@@ -156,3 +156,13 @@ test('old Safari (iOS 12): nothing newer in the art', () => {
     assert.doesNotMatch(code, /=>|\?\?|\?\.[a-zA-Z_$[(]|`|(^|[;{(\s])(let|const)\s+[\w$[{]/m, file);
   }
 });
+
+test('ten batteries of one kind are one pile; the rest lie loose beside it', () => {
+  const d = { single: false, count: 16, keep: null, whole: 16, part: 0, level: null, ghost: 0, counted: true, out: false, low: false, check: false, ask: null, days: null, soon: false, past: false };
+  const pieces = P.look(d, 'coin', 'battery').pieces;
+  assert.deepEqual(pieces.slice(0, 1), [{ pile: 10 }]);
+  assert.equal(pieces.length, 7);
+  const html = P.stack('coin', pieces, { color: '#8fc1e3' }).html;
+  assert.equal(html.split('sh-pile').length - 1, 1);
+  assert.equal(html.split('<svg').length - 1, 7);
+});

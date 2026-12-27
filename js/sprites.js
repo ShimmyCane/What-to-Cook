@@ -378,7 +378,11 @@
       // a counted weight or volume with no "full" size is drawn as one plain full container
       list.push(d.ghost ? { ghost: true } : { level: d.level == null && d.counted ? 1 : d.level });
     } else {
-      add(d.whole, { level: 1 });
+      if (PILES[shape]) {
+        // Batteries: each ten in one tight pile, the rest loose, so a count reads at a glance.
+        for (i = 0; i + 10 <= d.whole; i += 10) list.push({ pile: 10 });
+        add(d.whole % 10, { level: 1 });
+      } else add(d.whole, { level: 1 });
       add(d.part > 0 ? 1 : 0, { level: d.part });
       add(d.ghost, { ghost: true });
     }
@@ -396,9 +400,49 @@
    * pieces: [{ level, ghost, count }], one per container, full ones first; [] draws one outline.
    * o: { color, total (the text after × when not all are drawn), scale (1), height (80) }
    * Returns { html, width }. */
+  // Ten batteries in one pile. A pile is one picture; its loose neighbours are ordinary pictures.
+  var PILES = {
+    coin: { size: [36, 51], draw: function (c) {
+      var s = '', i;
+      for (i = 0; i < 10; i++) s += '<g transform="translate(2 ' + (27 - i * 3) + ')">' + SHAPES.coin[2](c, 1) + '</g>';
+      return s;
+    } },
+    battery: { size: [82, 60], draw: function (c) {
+      var s = '', i;
+      for (i = 0; i < 10; i++) s += '<g transform="translate(' + (i % 5 * 14 + (i >= 5 ? 7 : 0)) + ' ' + (i >= 5 ? 20 : 0) + ')">' + SHAPES.battery[2](c, 1) + '</g>';
+      return s;
+    } },
+    battery9v: { size: [34, 69], draw: function (c) {
+      var s = '', i;
+      for (i = 0; i < 10; i++) s += '<g transform="translate(0 ' + (27 - i * 3) + ')">' + SHAPES.battery9v[2](c, 1) + '</g>';
+      return s;
+    } }
+  };
+  function pileSvg(name, color, k) {
+    var p = PILES[name], col = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]+)$/i.test(color || '') ? color : '#ffc9a8';
+    return '<svg class="sh-spr sh-pile" data-shape="' + name + '" viewBox="0 0 ' + p.size[0] + ' ' + p.size[1] + '" width="' + Math.round(p.size[0] * k) +
+      '" height="' + Math.round(p.size[1] * k) + '" aria-hidden="true" focusable="false">' + p.draw(col) + '</svg>';
+  }
+  function pileStack(name, list, o) {
+    var shown = list.slice(0, 8), dims = [], maxH = 1, k, width = 0, html = '', i, p;
+    for (i = 0; i < shown.length; i++) {
+      dims.push(shown[i].pile ? PILES[name].size : size(name));
+      maxH = Math.max(maxH, dims[i][1]);
+    }
+    k = Math.min(1, (o.height || 80) / maxH) * (o.scale || 1);
+    for (i = 0; i < shown.length; i++) {
+      p = shown[i];
+      html += p.pile ? pileSvg(name, o.color, k) : sprite(name, { color: o.color, level: p.level, ghost: p.ghost, scale: k });
+      width += Math.round(dims[i][0] * k) + 2;
+    }
+    return { width: width, html: '<span class="sh-stack" style="width:' + width + 'px">' + html + '</span>' +
+      (list.length > shown.length ? '<i class="sh-more">×' + esc(o.total != null ? o.total : list.total != null ? list.total : list.length) + '</i>' : '') };
+  }
+
   function stack(shape, pieces, o) {
     o = o || {};
     var name = has(shape) ? shape : 'unknown', block = BLOCK[name] || [3, 3];
+    if (PILES[name] && pieces && pieces.length) return pileStack(name, pieces, o);
     var list = pieces && pieces.length ? pieces : [{ ghost: true }];
     var shown = list.slice(0, block[1]), cols = Math.min(block[0], shown.length), rows = Math.ceil(shown.length / cols), dim = size(name);
     var fit = Math.min(1, (o.height || 80) / (rows * dim[1] + (rows - 1) * 2)) * (o.scale || 1);

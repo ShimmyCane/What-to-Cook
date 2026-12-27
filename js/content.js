@@ -4,6 +4,7 @@
   'use strict';
   var VERSION = root.WTC_CONFIG.version;
   var VERSIONS = [
+    { v: '0.11.3', date: '2026-12-27', text: 'Batteries: ten of one kind are drawn as one tight pile, the rest loose beside it, so a count reads at a glance.' },
     { v: '0.11.2', date: '2026-12-27', text: 'New pictures: batteries are drawn as batteries. Cylinders for D, C, AA, AAA and 18650; a block for 9 V; coins for button cells.' },
     { v: '0.11.1', date: '2026-12-25', text: 'The error box has a close button. An expired sign-in says Sign in again: tap it to sign in.' },
     { v: '0.11.0', date: '2026-12-25', text: 'Shelves replaces the Kitchen screen: every place drawn with what is in it, shelf by shelf, and a panel for each thing (how full, how many to keep, used some, move). Arrange by dragging or tapping. A List tab to sort, filter, and type or paste rows. Still here? asks about things that should be gone. Recipes, Prep and Week are now inside Cook. Add your own places and shelves; supplies restock but are never ingredients. When the same line was changed in two places, the later change is kept and listed in Settings. Works on older iPads and iPhones.' },
