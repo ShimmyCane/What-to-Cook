@@ -4,6 +4,7 @@
   'use strict';
   var VERSION = root.WTC_CONFIG.version;
   var VERSIONS = [
+    { v: '0.12.0', date: '2026-12-27', text: 'New Remember tab: things to do (such as a return), things good to know and lessons learned, shared with the family when signed in.' },
     { v: '0.11.2', date: '2026-12-27', text: 'New pictures: batteries are drawn as batteries. Cylinders for D, C, AA, AAA and 18650; a block for 9 V; coins for button cells.' },
     { v: '0.11.1', date: '2026-12-25', text: 'The error box has a close button. An expired sign-in says Sign in again: tap it to sign in.' },
     { v: '0.11.0', date: '2026-12-25', text: 'Shelves replaces the Kitchen screen: every place drawn with what is in it, shelf by shelf, and a panel for each thing (how full, how many to keep, used some, move). Arrange by dragging or tapping. A List tab to sort, filter, and type or paste rows. Still here? asks about things that should be gone. Recipes, Prep and Week are now inside Cook. Add your own places and shelves; supplies restock but are never ingredients. When the same line was changed in two places, the later change is kept and listed in Settings. Works on older iPads and iPhones.' },
@@ -30,6 +31,7 @@
     { done: true, text: 'Reorder: running-out list, shopping list, put away.' },
     { done: true, text: 'Recipe book, Prep and Week read the same stock.' },
     { done: true, text: 'Shelves: a home inventory you can see, with places, arranging and a list.' },
+    { done: true, text: 'Remember: returns, sizes and lessons learned in one place.' },
     { done: false, text: 'Tidy the old units, so sizes and remarks show apart from the count.' },
     { done: false, text: 'Cooking a recipe logs its ingredients as used.' },
     { done: false, text: 'Recipe trials to the family database.' },
@@ -43,6 +45,7 @@
     { label: '📖 Recipe book', tab: 'recipes' },
     { label: '🎙️ Add from a memo or list', tab: 'capture' },
     { label: '🛒 Restock and shopping list', tab: 'restock' },
+    { label: '📌 Remember', tab: 'remember' },
     { label: '🍱 Meal prep', tab: 'prep' },
     { label: '💡 Ideas for the week', tab: 'week' },
     { label: '🍽️ Food journal', planned: 'convo v0.3' }

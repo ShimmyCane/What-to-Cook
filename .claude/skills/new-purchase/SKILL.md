@@ -32,8 +32,9 @@ Turns a shopping trip (typed list, Apple Voice Memo transcript, or photo of a re
    Leave `id`, `created_at` and `updated_at` to the database defaults, and set `updated_at = now()` on every update.
 6. **Counts and use.** When the user gives a current count for something in stock, update `quantity`, `unit` and `counted_on = today`. Do not change `purchased_on`. If the count is lower in the same unit, or the user says something was used, finished or tossed, also insert a ledger row in the same transaction, or the app will not learn from it: `wtc_checkins (item_id, action, quantity_used, note)` with `action` = `ate` or `tossed`, `quantity_used` = the amount that went (old minus new), `note` = `by <who> (recount)`. A fix to a wrong count gets no ledger row.
 7. **Shopping list.** Offer to delete the bought things from `wtc_shopping`; those rows are temporary.
-8. **Verify.** Read the rows back by `purchased_on = <date>` and by the names updated. Compare them with the draft and report any mismatch. Use the REST read on `wtc_items` if the connector is unavailable.
-9. **Report.** Say how many rows were added, how many were updated, and what is still open (counts not given, places to confirm, names to check).
+8. **Remember.** Something on the receipt to be returned, or a lesson from the trip, is not stock: record it with the `remember` skill.
+9. **Verify.** Read the rows back by `purchased_on = <date>` and by the names updated. Compare them with the draft and report any mismatch. Use the REST read on `wtc_items` if the connector is unavailable.
+10. **Report.** Say how many rows were added, how many were updated, and what is still open (counts not given, places to confirm, names to check).
 
 ## Rules
 
