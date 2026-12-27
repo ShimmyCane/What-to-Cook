@@ -60,7 +60,9 @@
     ['firstaid', 'first(?: |-)?aid(?: kit)?', 'own'],
 
     // tools and hardware
-    ['battery', 'battery|batteries', 'own'],
+    ['battery9v', '9 ?v(?: batter(?:y|ies))?|9 ?volts?(?: batter(?:y|ies))?|nine volts?(?: batter(?:y|ies))?', 'own'],
+    ['coin', 'coin cells?|coin batter(?:y|ies)|button cells?|button batter(?:y|ies)|lr ?44|ag ?13|76a|357|cr ?\\d{4}|lr ?1130|hg ?10|sr ?44|lr ?1154', 'own'],
+    ['battery', 'battery|batteries|aa|aaa|18650|d alkaline|c alkaline|d cell|c cell', 'own'],
     ['bulb', 'bulb|light ?bulb', 'own'],
     ['tape', 'tape|duct tape|masking tape|packing tape', 'own'],
     ['hammer', 'hammer|mallet', 'own'],

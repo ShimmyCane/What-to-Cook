@@ -237,6 +237,12 @@
     battery: [18, 40, function (c) {
       return rect(6, 2, 6, 5, '#dfe3e8', 1) + rect(3, 7, 12, 31, '#dfe3e8', 3) + rect(3, 20, 12, 18, c, 3);
     }, 'M6 2H12V7H15V38H3V7H6Z'],
+    battery9v: [34, 42, function (c) {
+      return rect(9, 4, 5, 6, '#dfe3e8', 1) + rect(18, 4, 5, 6, '#dfe3e8', 1) + rect(4, 10, 26, 30, c, 3) + stroke('M9 24H25', '#fff', 2.5);
+    }, 'M9 4H14V10H18V4H23V10H30V38Q30 40 28 40H6Q4 40 4 38V10H9Z'],
+    coin: [36, 24, function (c) {
+      return line('M2 7V16Q2 22 18 22Q34 22 34 16V7Z', c) + oval(18, 7, 16, 5, '#dfe3e8') + stroke('M9 13Q18 16 27 13', '#fff', 2);
+    }, 'M2 7A16 5 0 0 1 34 7V16Q34 22 18 22Q2 22 2 16Z'],
     bulb: [30, 44, function (c) {
       return line('M15 3C6 3 2 10 4 17C6 23 10 24 10 30H20C20 24 24 23 26 17C28 10 24 3 15 3Z', c) + rect(10, 30, 10, 10, '#dfe3e8', 2) + line('M10 35H20M12 17L15 22L18 17');
     }, 'M15 3C6 3 2 10 4 17C6 23 10 24 10 30V40H20V30C20 24 24 23 26 17C28 10 24 3 15 3Z'],
@@ -354,7 +360,7 @@
   }
 
   // How many of a shape sit side by side, and how many are drawn before "×N".
-  var BLOCK = { eggs: [2, 4], roll: [6, 12], towel: [6, 6], can: [3, 6], apple: [4, 8], round: [4, 8], banana: [3, 6], tub: [3, 6], battery: [8, 8], lemon: [4, 4],
+  var BLOCK = { eggs: [2, 4], roll: [6, 12], towel: [6, 6], can: [3, 6], apple: [4, 8], round: [4, 8], banana: [3, 6], tub: [3, 6], battery: [8, 8], battery9v: [3, 6], coin: [8, 8], lemon: [4, 4],
     carrot: [6, 6], bulb: [4, 4], tissue: [2, 4], sponge: [3, 6], medicine: [3, 6], tube: [4, 8], seeds: [4, 8], yarn: [3, 6], decor: [4, 8],
     bedding: [2, 4], paint: [3, 6], plantpot: [4, 8] };
 

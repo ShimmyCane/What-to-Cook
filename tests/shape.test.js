@@ -41,6 +41,14 @@ test('paper, cleaning and bathroom', () => {
   ]);
 });
 
+test('batteries: cylinders, the 9 V block and button cells', () => {
+  lands([
+    ['Batteries, D size', '', 'battery'], ['AA rechargeable', '', 'battery'], ['AAA rechargeable', '', 'battery'], ['Alkaline D batteries', '', 'battery'],
+    ['18650 rechargeable', '', 'battery'], ['9 V, new', '', 'battery9v'], ['Nine volt battery', '', 'battery9v'],
+    ['Button cell, LR44', '', 'coin'], ['CR2032', '', 'coin'], ['LR1130 / HG10', '', 'coin'], ['Coin battery', 'pack', 'coin']
+  ]);
+});
+
 test('attic, tools, garden and craft', () => {
   lands([
     ['Halloween decorations', '', 'decor'], ['Christmas ornaments', 'box', 'decor'], ['Winter clothes box', 'box', 'bin'], ['Camping gear', 'bin', 'bin'],
