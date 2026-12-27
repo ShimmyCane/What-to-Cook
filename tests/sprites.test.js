@@ -37,7 +37,7 @@ test('every shape draws full, part, empty, not known and as an outline, each loo
 });
 
 test('the shapes of the mockup and of the new places are all there', () => {
-  const need = 'bottle carton jar can box bag pouch tub eggs apple lemon carrot lettuce bread butter cheese leftover roll towel pump spray jug tissue sponge battery bulb tape hammer flashlight toolbox firstaid ' +
+  const need = 'bottle carton jar can box bag pouch tub eggs apple lemon carrot lettuce bread butter cheese leftover roll towel pump spray jug tissue sponge battery battery9v coin bulb tape hammer flashlight toolbox firstaid ' +
     'bin bedding decor rollpack plantpot seeds sack trowel wrench yarn paint scissors medicine unknown';
   for (const shape of need.split(' ')) assert.ok(P.has(shape), shape);
 });
