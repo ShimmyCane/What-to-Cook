@@ -11,7 +11,7 @@ Purpose: a family home inventory, kitchen first. **Record** what is in stock, tr
 - Notes between repos: table `mc_repo_notes` in the family database (`repo` = who should read it). At the start of a session, read open notes for `What-to-Cook`; reply and set `status`. Say who is writing. Nothing about a person.
 - Database: Family project (`twvqvutrcobedvuhnzxq`), tables `wtc_*`, live. Structure: `supabase/schema.sql`.
 
-- Things to remember (returns, sizes, lessons learned): the `remember` skill. Read the open ones before answering about shopping, returns or sizes.
+- Things to remember (returns, sizes, habits, lessons learned): the `remember` skill. At the start of a session, read the open ones; when corrected or told something lasting, save it without being asked.
 
 Rules:
 - This repo is public. Pantry, recipes, photos, transcripts and calories stay in Supabase or on the device, never here: no family names, no kitchen contents. Calories are health data. Read them from the database.
