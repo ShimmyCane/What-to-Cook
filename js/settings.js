@@ -52,7 +52,7 @@
     });
   }
   function renderNotes() {
-    fill('noteList', notes.slice().reverse(), function (n) {
+    fill('noteList', notes.filter(function (n) { return String(n.where).indexOf('remember:') !== 0; }).reverse(), function (n) {
       return (n.status === 'done' ? '🔒✅ ' : '') + new Date(n.at).toLocaleString() + ' · ' + n.where + ' · v' + n.version + '\n' + n.text;
     });
   }

@@ -8,7 +8,7 @@ A family home inventory, kitchen first: one record of what is in the house, and 
        ▲                                                                     │
        └─────────────────────────────────────────────────────────────────────┘
 
-Tabs: **Shelves** (start), **List**, **Add**, **Restock**, **Cook** (Recipes, Prep, Week). Cook only reads the stock. Status: live on GitHub Pages, version in `js/config.js`.
+Tabs: **Shelves** (start), **List**, **Add**, **Restock**, **Cook** (Recipes, Prep, Week), **Remember**. Cook only reads the stock. Status: live on GitHub Pages, version in `js/config.js`.
 
 ## The record
 
@@ -28,6 +28,10 @@ Three tables hold everything. Rates, forecasts, pictures and suggestions are wor
 | Higher amount, or another unit | `kept` (no use) | new count |
 | Put away, same line | none, except what a set rate says went | bought amount is added |
 | Move (Arrange, Move, remove a place) | none: moving is not using | new place and shelf; onto the same thing, the two add up |
+
+## Remember
+
+Returns, sizes and lessons learned are rows of `wtc_notes` with `page` = `remember:todo`, `remember:fact` or `remember:lesson`: the first line of `text` is the title, the rest the detail. `status` is `open` or `done` (done, or no longer true). The app shows them in their own tab and leaves them out of the improvement notes. Claude records and reads them with the `remember` skill.
 
 ## The rules (`js/stock.js`)
 
@@ -68,7 +72,7 @@ Plain scripts, no build step, loaded in this order by `index.html`:
 | `js/sync.js` | Pull and push |
 | `js/pantry.js` | What is done to a line (`WTC.act`); draws nothing |
 | `js/shelves.js`, `arrange.js`, `list.js` | Shelves, moving things, the table |
-| `js/capture.js`, `restock.js`, `recipes.js`, `plan.js`, `settings.js` | The other screens |
+| `js/capture.js`, `restock.js`, `recipes.js`, `plan.js`, `remember.js`, `settings.js` | The other screens |
 | `js/app.js` | Start-up |
 
 `foods.html` is the food list (fridge days per food). `recipes.html` only redirects old links. `data/` holds the starter recipes, breakfasts and cuisines: public content, not the family's.

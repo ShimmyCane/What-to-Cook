@@ -100,3 +100,15 @@ test('a check-in whose answer was lost is not counted twice', async () => {
   await d.sync();
   assert.equal(d.state.checks.length, 1);
 });
+
+test('a note ticked off here is sent, and a pull does not undo it first', async () => {
+  const there = { id: UUID(70), text: 'Sample to-do', page: 'remember:todo', version: '0', noted_at: at('01'), status: 'open' };
+  const tables = { wtc_storage: places(), wtc_items: [], wtc_notes: [Object.assign({}, there)] };
+  const here = { id: UUID(70), text: 'Sample to-do', where: 'remember:todo', version: '0', at: at('01'), status: 'done', synced: true, dirty: true };
+  const d = device(tables, { notes: [here] });
+  await d.sync();
+  assert.deepEqual(d.errors, []);
+  assert.equal(tables.wtc_notes[0].status, 'done');
+  assert.equal(d.state.notes.length, 1);
+  assert.equal(d.state.notes[0].status, 'done');
+});

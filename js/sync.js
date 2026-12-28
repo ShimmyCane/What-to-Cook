@@ -32,6 +32,7 @@
   }
   function isDirty(r) { return r.dirty; }
   function isUnsent(r) { return !r.synced; }
+  function isWaiting(r) { return !r.synced || r.dirty; }    // a note new here, or ticked off here
   function each(list, fn) { return list.reduce(function (p, r) { return p.then(function () { return fn(r); }); }, Promise.resolve()); }
   // Put the merged copy into the row itself, so whoever holds the row keeps seeing it.
   function become(row, next) {
@@ -43,7 +44,7 @@
   function setStatus(extra) {
     var s = DB.session();
     var unsent = state.items.concat(state.shopping, state.storage).filter(isDirty).length +
-      state.checks.concat(state.transcripts, state.notes).filter(isUnsent).length;
+      state.checks.concat(state.transcripts).filter(isUnsent).length + state.notes.filter(isWaiting).length;
     var tail = extra || (unsent ? unsent + ' not sent yet' : '');
     WTC.$('statusPill').textContent = s ? 'signed in: ' + s.email + (tail ? ' · ' + tail : '') :
       DB.lapsed() ? 'Sign in again ›' : 'this device only';
@@ -103,9 +104,14 @@
   }
   function pullNotes() {
     return DB.select('wtc_notes', 'select=id,text,status,page,version,noted_at&order=noted_at.asc').then(function (res) {
-      WTC.refill(state.notes, (res.data || []).map(function (r) {
-        return { id: r.id, at: r.noted_at, status: r.status, text: r.text, where: r.page, version: r.version, synced: true };
-      }).concat(state.notes.filter(isUnsent)));
+      var mine = {};    // changed here and not sent yet: this copy stays
+      state.notes.filter(isWaiting).forEach(function (n) { mine[n.id] = n; });
+      var rows = (res.data || []).map(function (r) {
+        var here = mine[r.id];
+        delete mine[r.id];
+        return here || { id: r.id, at: r.noted_at, status: r.status, text: r.text, where: r.page, version: r.version, synced: true };
+      });
+      WTC.refill(state.notes, rows.concat(state.notes.filter(function (n) { return mine[n.id]; })));
       WTC.emit('notes');
     });
   }
@@ -251,8 +257,12 @@
   function pushTranscript(t) {
     return pushOnce('wtc_transcripts', t, { text: t.text, method: t.method, parsed_count: t.parsed_count, at: t.at });
   }
+  // A note's words never change once sent; only whether it is done.
   function pushNote(n) {
-    return pushOnce('wtc_notes', n, { text: n.text, page: n.where, version: n.version, noted_at: n.at, status: n.status });
+    var status = n.status;
+    function sent() { if (n.status === status) n.dirty = false; else again = true; }
+    if (n.synced) return DB.patch('wtc_notes', 'id=eq.' + n.id, { status: status }).then(sent);
+    return pushOnce('wtc_notes', n, { text: n.text, page: n.where, version: n.version, noted_at: n.at, status: status }).then(sent);
   }
 
   function doPush() {
@@ -277,7 +287,7 @@
       .then(send(function () { return state.checks.filter(isUnsent); }, pushCheck))
       .then(send(function () { return state.shopping.filter(isDirty); }, pushShopping))
       .then(send(function () { return state.transcripts.filter(isUnsent); }, pushTranscript))
-      .then(send(function () { return state.notes.filter(isUnsent); }, pushNote))
+      .then(send(function () { return state.notes.filter(isWaiting); }, pushNote))
       .then(send(function () { return state.storage.filter(function (p) { return p.dirty && p.removed; }); }, dropPlace))
       .then(function () { setStatus(failed ? failed + ' not sent, see Show errors' : 'synced ' + new Date().toLocaleTimeString()); },
         function (e) { again = false; setStatus('not synced'); WTC.reportError('Sync: ' + DB.explain(e)); })

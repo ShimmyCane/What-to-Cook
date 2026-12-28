@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What to Make</title>
-<link rel="stylesheet" href="style.css?v=0.11.3">
-<link rel="stylesheet" href="shelves.css?v=0.11.3">
+<link rel="stylesheet" href="style.css?v=0.12.1">
+<link rel="stylesheet" href="shelves.css?v=0.12.1">
 <style>
   /* Old iPads and iPhones: margins, never flex gap. */
   .tabs { max-width: 780px; margin: 0 auto; }
   .tabs > .tab { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 4px 2px; }
   .tabs > .tab + .tab { margin-left: 6px; }
   .tab > span + span { margin-left: 5px; }
+  .rem-detail { white-space: pre-wrap; }
+  #remPastBox summary { min-height: 44px; font-weight: 700; cursor: pointer; }
+  #remAdd label { margin-bottom: 8px; }
+  @media (max-width: 419px) { .tabs { padding-left: 6px; padding-right: 6px; } .tabs > .tab { font-size: 11px; padding: 4px 0; } .tabs > .tab + .tab { margin-left: 3px; } }
+  @media (max-width: 339px) { .tabs > .tab { font-size: 9.5px; } }
   @media (max-width: 559px) {
-    .tabs > .tab { flex-direction: column; font-size: 12px; line-height: 1.25; min-height: 56px; }
+    .tabs > .tab { flex-direction: column; font-size: 12px; flex-basis: auto; -webkit-flex-basis: auto; line-height: 1.25; min-height: 56px; }
     .tab > span + span { margin-left: 0; }
   }
   .subtabs { display: flex; margin: 0 0 10px; }
@@ -81,6 +86,7 @@
   <button class="tab" data-tab="capture" type="button"><span aria-hidden="true">🎙️</span><span>Add</span></button>
   <button class="tab" data-tab="restock" type="button"><span aria-hidden="true">🛒</span><span>Restock</span></button>
   <button class="tab" data-tab="cook" type="button"><span aria-hidden="true">🍳</span><span>Cook</span></button>
+  <button class="tab" data-tab="remember" type="button"><span aria-hidden="true">📌</span><span>Remember</span></button>
 </nav>
 
 <main>
@@ -222,6 +228,30 @@
     <button id="weekAgain" type="button" class="big">↻ Plan again</button>
     <p class="hint">Dinners skip anything cooked in the last 7 days, and use different proteins. Tap a dinner to see its recipe.</p>
   </section>
+
+  <section id="tab-remember" class="view" hidden>
+    <h2>Remember</h2>
+    <h3>To do</h3>
+    <ul id="remTodo" class="slots"></ul>
+    <h3>Good to know</h3>
+    <ul id="remFact" class="slots"></ul>
+    <h3>Lessons learned</h3>
+    <ul id="remLesson" class="slots"></ul>
+    <details id="remPastBox" hidden><summary>Done and out of date</summary><ul id="remPast" class="slots"></ul></details>
+    <h3>Add one</h3>
+    <form id="remAdd">
+      <label>What kind?
+        <select id="remKind">
+          <option value="todo">To do</option>
+          <option value="fact">Good to know</option>
+          <option value="lesson">Lesson learned</option>
+        </select>
+      </label>
+      <label>In a few words<input type="text" id="remTitle" maxlength="200" autocomplete="off"></label>
+      <label>More, if it helps<textarea id="remDetail" rows="2" maxlength="1700"></textarea></label>
+      <button type="submit" class="big primary">Save</button>
+    </form>
+  </section>
 </main>
 
 <div id="shOverlay" class="sh-overlay" hidden></div>
@@ -328,27 +358,28 @@
   <option value="cup"></option>
 </datalist>
 
-<script src="js/config.js?v=0.11.3"></script>
-<script src="js/util.js?v=0.11.3"></script>
-<script src="js/db.js?v=0.11.3"></script>
-<script src="js/stock.js?v=0.11.3"></script>
-<script src="js/parse.js?v=0.11.3"></script>
-<script src="js/recipelib.js?v=0.11.3"></script>
-<script src="js/merge.js?v=0.11.3"></script>
-<script src="js/sprites.js?v=0.11.3"></script>
-<script src="js/shape.js?v=0.11.3"></script>
-<script src="js/core.js?v=0.11.3"></script>
-<script src="js/content.js?v=0.11.3"></script>
-<script src="js/sync.js?v=0.11.3"></script>
-<script src="js/pantry.js?v=0.11.3"></script>
-<script src="js/shelves.js?v=0.11.3"></script>
-<script src="js/arrange.js?v=0.11.3"></script>
-<script src="js/list.js?v=0.11.3"></script>
-<script src="js/capture.js?v=0.11.3"></script>
-<script src="js/restock.js?v=0.11.3"></script>
-<script src="js/recipes.js?v=0.11.3"></script>
-<script src="js/plan.js?v=0.11.3"></script>
-<script src="js/settings.js?v=0.11.3"></script>
-<script src="js/app.js?v=0.11.3"></script>
+<script src="js/config.js?v=0.12.1"></script>
+<script src="js/util.js?v=0.12.1"></script>
+<script src="js/db.js?v=0.12.1"></script>
+<script src="js/stock.js?v=0.12.1"></script>
+<script src="js/parse.js?v=0.12.1"></script>
+<script src="js/recipelib.js?v=0.12.1"></script>
+<script src="js/merge.js?v=0.12.1"></script>
+<script src="js/sprites.js?v=0.12.1"></script>
+<script src="js/shape.js?v=0.12.1"></script>
+<script src="js/core.js?v=0.12.1"></script>
+<script src="js/content.js?v=0.12.1"></script>
+<script src="js/sync.js?v=0.12.1"></script>
+<script src="js/pantry.js?v=0.12.1"></script>
+<script src="js/shelves.js?v=0.12.1"></script>
+<script src="js/arrange.js?v=0.12.1"></script>
+<script src="js/list.js?v=0.12.1"></script>
+<script src="js/capture.js?v=0.12.1"></script>
+<script src="js/restock.js?v=0.12.1"></script>
+<script src="js/recipes.js?v=0.12.1"></script>
+<script src="js/plan.js?v=0.12.1"></script>
+<script src="js/remember.js?v=0.12.1"></script>
+<script src="js/settings.js?v=0.12.1"></script>
+<script src="js/app.js?v=0.12.1"></script>
 </body>
 </html>
