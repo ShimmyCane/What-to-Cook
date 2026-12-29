@@ -231,6 +231,13 @@ create table if not exists public.wtc_notes (
 );
 alter table public.wtc_notes enable row level security;
 
+-- A note can be about one stock item. The item_name is kept, so the note still reads
+-- when the item row is gone (on delete set null clears only the link).
+alter table public.wtc_notes
+    add column if not exists item_id   uuid references public.wtc_items(id) on delete set null,
+    add column if not exists item_name text not null default '' check (length(item_name) <= 200);
+create index if not exists wtc_notes_item_id_idx on public.wtc_notes (item_id);
+
 -- Food journal: what we ate, where, and what we thought.
 -- No addresses are stored. place_name is a name only (for example a restaurant's name).
 -- cuisine is free text for now (convo v0.3, question 5 is open).
