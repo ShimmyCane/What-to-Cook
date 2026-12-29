@@ -238,6 +238,24 @@ alter table public.wtc_notes
     add column if not exists item_name text not null default '' check (length(item_name) <= 200);
 create index if not exists wtc_notes_item_id_idx on public.wtc_notes (item_id);
 
+-- Photos of stock and storage. Each has a dated file name, a subject line, and the item or
+-- place it shows. The image is kept as base64, as in wtc_photos, until moved to a bucket.
+create table if not exists public.wtc_item_photos (
+    id              uuid primary key default gen_random_uuid(),
+    item_id         uuid references public.wtc_items (id) on delete set null,
+    storage_id      uuid references public.wtc_storage (id) on delete set null,
+    file_name       text not null check (length(file_name) between 1 and 200),
+    subject         text not null default '' check (length(subject) <= 500),
+    taken_on        date not null default current_date,
+    mime_type       text not null default 'image/jpeg' check (mime_type in ('image/jpeg', 'image/png', 'image/webp')),
+    data_base64     text not null check (length(data_base64) <= 300000),
+    created_by      uuid default auth.uid(),
+    created_at      timestamptz not null default timezone('utc', now())
+);
+create index if not exists wtc_item_photos_item_id_idx on public.wtc_item_photos (item_id);
+create index if not exists wtc_item_photos_storage_id_idx on public.wtc_item_photos (storage_id);
+alter table public.wtc_item_photos enable row level security;
+
 -- Food journal: what we ate, where, and what we thought.
 -- No addresses are stored. place_name is a name only (for example a restaurant's name).
 -- cuisine is free text for now (convo v0.3, question 5 is open).
@@ -277,7 +295,7 @@ begin
     foreach t in array array['wtc_items', 'wtc_checkins', 'wtc_recipes', 'wtc_recipe_ingredients',
                              'wtc_recipe_trials', 'wtc_taste_votes', 'wtc_food_log', 'wtc_plan',
                              'wtc_shopping', 'wtc_transcripts', 'wtc_photos', 'wtc_notes', 'wtc_foods',
-                             'wtc_journal_entries', 'wtc_journal_ratings', 'wtc_storage']
+                             'wtc_journal_entries', 'wtc_journal_ratings', 'wtc_storage', 'wtc_item_photos']
     loop
         execute format('revoke all on public.%I from anon', t);
         execute format('drop policy if exists %I on public.%I', 'Authenticated can manage ' || t, t);
@@ -302,6 +320,7 @@ insert into public.app_table_registry (app, object_name, object_type, access, de
 ('what-to-cook', 'wtc_shopping',            'table', 'owner', 'Shopping list from the plan, wish recipes or by hand.', 'ShimmyCane/What-to-Cook'),
 ('what-to-cook', 'wtc_transcripts',         'table', 'owner', 'Raw transcripts archived in full (Apple Voice Memo and typed).', 'ShimmyCane/What-to-Cook'),
 ('what-to-cook', 'wtc_photos',              'table', 'owner', 'Recipe photos as small base64 rows, kept until moved to a storage bucket.', 'ShimmyCane/What-to-Cook'),
+('what-to-cook', 'wtc_item_photos',         'table', 'owner', 'Photos of stock and storage, with the date, a subject line, and the item or place they show.', 'ShimmyCane/What-to-Cook'),
 ('what-to-cook', 'wtc_foods',           'table', 'owner', 'Food list: each food and its place, with the fridge life estimate used when items go in.', 'ShimmyCane/What-to-Cook'),
 ('what-to-cook', 'wtc_journal_entries', 'table', 'owner', 'Food journal: home meals, restaurants, brands and favourite meals, with date, cuisine and note. No addresses.', 'ShimmyCane/What-to-Cook'),
 ('what-to-cook', 'wtc_journal_ratings', 'table', 'owner', 'Each family member''s rating of a journal entry, and whether they would have it again.', 'ShimmyCane/What-to-Cook'),
